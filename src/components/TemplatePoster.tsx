@@ -31,6 +31,8 @@ export default function TemplatePoster({ id, className = "" }: { id: string; cla
         <img
           src={tpl.featuredImage}
           alt=""
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           style={{ opacity: th.dark ? 0.6 : 0.9 }}
         />

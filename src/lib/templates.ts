@@ -1,3 +1,4 @@
+import { generateCatalogTemplates, generatedStarterModules } from "./catalog";
 import { SECTION_DEFS } from "./sections";
 import type { Section, SectionType, SectionVariant, TemplateDef, Theme } from "./types";
 
@@ -1593,6 +1594,7 @@ export const TEMPLATES: TemplateDef[] = [
   ...schoolTemplates(),
   ...realEstateTemplates(),
   ...autoTemplates(),
+  ...generateCatalogTemplates(),
 ];
 
 export function getTemplate(id: string): TemplateDef | undefined {
@@ -1611,7 +1613,7 @@ export interface StarterModule {
   records: Array<Record<string, string>>;
 }
 
-export const STARTER_MODULES: Record<string, StarterModule> = {
+const HAND_WRITTEN_MODULES: Record<string, StarterModule> = {
   hospital: {
     name: "Doctors", singular: "Doctor", description: "Consultants featured on the Departments page",
     fields: [
@@ -1688,4 +1690,9 @@ export const STARTER_MODULES: Record<string, StarterModule> = {
       { model: "Apex E4 Electric", type: "Compact EV", price: "₹14.2 L", fuel: "Electric", availability: "Test drive ready" },
     ],
   },
+};
+
+export const STARTER_MODULES: Record<string, StarterModule> = {
+  ...HAND_WRITTEN_MODULES,
+  ...generatedStarterModules(),
 };

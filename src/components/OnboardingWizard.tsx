@@ -124,7 +124,7 @@ export default function OnboardingWizard({ initialTemplate }: { initialTemplate?
         <section className="mt-10">
           <p className="label text-brand">Step 2 of 3</p>
           <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight sm:text-5xl">Pick your starting point</h1>
-          <p className="mt-3 max-w-2xl text-muted">Both templates come with four complete pages, a colour and font system and realistic copy. Everything is editable afterwards.</p>
+          <p className="mt-3 max-w-2xl text-muted">Every template comes with four complete pages, a colour and font system and realistic copy. Everything is editable afterwards.</p>
 
           <div className="mt-8 grid gap-5 md:grid-cols-2">
             {categoryTemplates.map((t) => {

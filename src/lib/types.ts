@@ -1,3 +1,5 @@
+import { CATALOG_CATEGORIES } from "./catalog";
+
 export type FontKey = "fraunces" | "playfair" | "space" | "dm" | "manrope";
 
 export const FONTS: Record<FontKey, { label: string; stack: string; kind: "serif" | "sans" }> = {
@@ -89,6 +91,7 @@ export const CATEGORIES: CategoryDef[] = [
   { id: "school", label: "School & Academy", blurb: "Programmes, admissions, campus life", image: "/stock/school-hero.jpg" },
   { id: "realestate", label: "Real Estate", blurb: "Listings, projects, site visits", image: "/stock/estate-hero.jpg" },
   { id: "auto", label: "Automobile Showroom", blurb: "Models, test drives, service", image: "/stock/auto-hero.jpg" },
+  ...CATALOG_CATEGORIES,
 ];
 
 export interface TenantRow {

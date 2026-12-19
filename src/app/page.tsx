@@ -54,7 +54,7 @@ export default function HomePage() {
                 Start building — it&apos;s free <ArrowRight size={17} />
               </Link>
               <a href="#templates" className="btn-outline px-6 py-3 text-[15px]">
-                Browse 10 templates
+                Browse {TEMPLATES.length} templates
               </a>
             </div>
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted">
@@ -67,7 +67,7 @@ export default function HomePage() {
           </div>
 
           {/* Hero visual */}
-          <div className="relative mx-auto h-[430px] w-full max-w-[560px] sm:h-[510px]" aria-hidden="true">
+          <div className="relative mx-auto h-[480px] w-full max-w-[560px] sm:h-[510px]" aria-hidden="true">
             <div className="absolute right-0 top-0 hidden w-[72%] rotate-[3deg] overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-xl sm:block">
               <div className="flex h-7 items-center gap-1.5 border-b border-line bg-paper px-3">
                 <span className="h-2 w-2 rounded-full bg-brand/70" />
@@ -121,14 +121,14 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="grid grid-cols-2 gap-6 rounded-3xl bg-moss px-6 py-8 text-cream sm:px-10 lg:grid-cols-4">
           {[
-            { v: "10", l: "Designer templates" },
-            { v: "5", l: "Industries ready to go" },
+            { v: String(TEMPLATES.length), l: "Designer templates" },
+            { v: String(CATEGORIES.length), l: "Business types ready to go" },
             { v: "13", l: "Section types to mix" },
             { v: "1", l: "Dashboard for everything" },
           ].map((s) => (
             <div key={s.l}>
               <p className="font-display text-4xl font-semibold leading-none sm:text-5xl">{s.v}</p>
-              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-cream/80">{s.l}</p>
+              <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-cream">{s.l}</p>
             </div>
           ))}
         </div>
@@ -160,7 +160,7 @@ export default function HomePage() {
                 <f.icon size={20} />
               </span>
               <h3 className="font-display text-xl font-semibold">{f.title}</h3>
-              <p className={`mt-2 text-sm leading-relaxed ${f.accent ? "text-cream/70" : "text-muted"}`}>{f.text}</p>
+              <p className={`mt-2 text-sm leading-relaxed ${f.accent ? "text-cream" : "text-muted"}`}>{f.text}</p>
             </div>
           ))}
         </div>
@@ -186,14 +186,14 @@ export default function HomePage() {
             <div className="max-w-2xl">
               <p className="label text-brand">Ready-made starting points</p>
               <h2 className="mt-3 font-display text-[clamp(2.1rem,4vw,3.4rem)] font-semibold leading-[1.03] tracking-tight">
-                Ten templates. Five industries. All yours to make over.
+                {TEMPLATES.length} templates. {CATEGORIES.length} business types. All yours to make over.
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted">
                 Each template ships with four complete pages, a colour and type system, realistic copy and a starter data module for your industry.
               </p>
             </div>
             <Link href="/templates" className="btn-outline shrink-0 self-start sm:self-auto">
-              Browse all 10 <ArrowUpRight size={16} />
+              Browse all {TEMPLATES.length} <ArrowUpRight size={16} />
             </Link>
           </div>
 
@@ -204,13 +204,13 @@ export default function HomePage() {
           </div>
 
           <div className="mt-8 flex flex-wrap gap-2">
-            {CATEGORIES.map((c) => (
+            {CATEGORIES.slice(0, 12).map((c) => (
               <Link
                 key={c.id}
                 href={`/templates?category=${c.id}`}
                 className="chip border border-line bg-cream px-3.5 py-2 text-xs text-ink/80 transition hover:border-ink/40"
               >
-                {c.label} <span className="text-muted">· {TEMPLATES.filter((t) => t.category === c.id).length} templates</span>
+                {c.label} <span className="text-ink/80">· {TEMPLATES.filter((t) => t.category === c.id).length} templates</span>
               </Link>
             ))}
           </div>
@@ -235,7 +235,7 @@ export default function HomePage() {
           </div>
           <ol className="space-y-4">
             {[
-              { n: "01", icon: LayoutTemplate, title: "Pick your industry and template", text: "Start from ten complete sites across hospitals, restaurants, schools, real estate and automobile showrooms — or a blank canvas." },
+              { n: "01", icon: LayoutTemplate, title: "Pick your industry and template", text: `Start from ${TEMPLATES.length} complete sites across ${CATEGORIES.length} business types — or a blank canvas.` },
               { n: "02", icon: MousePointerClick, title: "Make it sound like you", text: "Drag sections into order, write your own copy, swap in your photos, and adjust colours and fonts across the whole site." },
               { n: "03", icon: Database, title: "Add the tools you run on", text: "Create custom modules for the things you track — appointments, listings, dishes, vehicles — and show them live on your pages." },
               { n: "04", icon: Send, title: "Publish and follow up", text: "Publish to your address, receive enquiries in your inbox, and let automations notify your team or push data to your other tools." },
@@ -272,7 +272,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {CATEGORIES.map((c) => (
+            {CATEGORIES.slice(0, 10).map((c) => (
               <div key={c.id} className="group relative overflow-hidden rounded-2xl border border-cream/10">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={c.image} alt="" className="h-56 w-full object-cover opacity-60 transition group-hover:opacity-80" />
@@ -286,6 +286,11 @@ export default function HomePage() {
                 </div>
               </div>
             ))}
+          </div>
+          <div className="mt-8">
+            <Link href="/templates" className="inline-flex items-center gap-1.5 text-sm font-semibold text-sun hover:text-cream">
+              View all {CATEGORIES.length} business types <ArrowRight size={14} />
+            </Link>
           </div>
         </div>
       </section>

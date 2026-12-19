@@ -39,22 +39,22 @@ export default async function TemplatePreviewPage({
       <div className="border-b border-ink/10 bg-ink text-cream">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link href="/templates" className="inline-flex items-center gap-1.5 text-sm font-semibold text-cream/75 transition hover:text-cream">
+            <Link href="/templates" className="inline-flex items-center gap-1.5 text-sm font-semibold text-cream transition hover:text-sun">
               <ArrowLeft size={15} /> Templates
             </Link>
             <span className="hidden h-5 w-px bg-cream/20 sm:block" />
             <div className="flex items-baseline gap-2.5">
               <p className="font-display text-lg font-semibold">{tpl.name}</p>
-              <span className="chip bg-cream/10 text-[10px] uppercase tracking-wider text-cream/75">{tpl.categoryLabel}</span>
+              <span className="chip bg-cream/10 text-[10px] uppercase tracking-wider text-cream">{tpl.categoryLabel}</span>
             </div>
-            <div className="flex items-center gap-1.5" aria-label="Template colours">
+            <div className="flex items-center gap-1.5" role="img" aria-label="Template colours">
               {swatches.map((c, i) => (
                 <span key={i} className="h-4 w-4 rounded-full border border-cream/25" style={{ background: c }} />
               ))}
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 hidden items-center gap-1.5 text-xs text-cream/75 xl:inline-flex">
+            <span className="mr-1 hidden items-center gap-1.5 text-xs text-cream xl:inline-flex">
               <Check size={13} className="text-sun" /> {tpl.pages.length} pages · {starter?.name || "No"} starter module
             </span>
             <Link href={`/register?template=${tpl.id}`} className="btn-primary btn-sm">
@@ -70,7 +70,7 @@ export default async function TemplatePreviewPage({
                 key={p.slug}
                 href={`/templates/${tpl.id}?page=${p.slug}`}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  selected ? "bg-cream text-ink" : "text-cream/80 hover:bg-cream/10 hover:text-cream"
+                  selected ? "bg-cream text-ink" : "text-cream hover:bg-cream/10"
                 }`}
               >
                 {p.title}

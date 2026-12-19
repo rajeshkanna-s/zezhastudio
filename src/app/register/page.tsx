@@ -5,6 +5,8 @@ import { ArrowLeft, Sparkles, Zap, Palette } from "lucide-react";
 import AuthForm from "@/components/AuthForm";
 import Logo from "@/components/Logo";
 import { getSessionUser, getTenantForUser } from "@/lib/auth";
+import { TEMPLATES } from "@/lib/templates";
+import { CATEGORIES } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Create your account" };
 
@@ -35,7 +37,7 @@ export default async function RegisterPage({
           </h2>
           <div className="mt-8 space-y-4">
             {[
-              { icon: Palette, title: "Pick a polished template", text: "Ten designer templates across five industries, ready to personalise." },
+              { icon: Palette, title: "Pick a polished template", text: `Choose from ${TEMPLATES.length} designer templates across ${CATEGORIES.length} business types.` },
               { icon: Zap, title: "Make it yours", text: "Drag sections, edit copy, change colours and fonts — no code needed." },
               { icon: Sparkles, title: "Publish to your address", text: "Your own page, version history, forms and an enquiry inbox from day one." },
             ].map((f) => (
@@ -45,13 +47,13 @@ export default async function RegisterPage({
                 </span>
                 <div>
                   <p className="text-sm font-semibold">{f.title}</p>
-                  <p className="text-sm text-cream/80">{f.text}</p>
+                  <p className="text-sm text-cream">{f.text}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
-        <p className="relative text-xs text-cream/75">No card required · Published sites stay yours</p>
+        <p className="relative text-xs text-cream">No card required · Published sites stay yours</p>
       </aside>
 
       <main className="relative flex flex-col px-5 py-8 sm:px-10 sm:py-10">
