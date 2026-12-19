@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import LiveSitePage from "@/components/LiveSitePage";
 import { getLiveBySlug } from "@/lib/site";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const live = getLiveBySlug(slug);
+  const live = await getLiveBySlug(slug);
   if (!live) return { title: { absolute: "Site not found" } };
   return {
     title: { absolute: `${live.tenant.name} — ${live.tenant.tagline || "Home"}` },

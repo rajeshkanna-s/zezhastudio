@@ -13,7 +13,7 @@ export async function submitPublicForm(
   values: Record<string, string>
 ): Promise<{ ok: boolean; error?: string }> {
   try {
-    const live = getLiveBySlug(slug);
+    const live = await getLiveBySlug(slug);
     if (!live) return { ok: false, error: "This site is not accepting messages right now." };
     const { tenant, snapshot } = live;
     if (tenant.status !== "active") return { ok: false, error: "This site is temporarily unavailable." };
@@ -36,13 +36,19 @@ export async function submitPublicForm(
       return null;
     };
 
-    const name = find("name", "full_name", "fullname", "your_name") ?? entries.find(([, v]) => !EMAIL_RE.test(v) && !PHONE_RE.test(v))?.[1] ?? null;
+    const name =
+      find("name", "full_name", "fullname", "your_name") ??
+      entries.find(([, v]) => !EMAIL_RE.test(v) && !PHONE_RE.test(v))?.[1] ??
+      null;
     const email = find("email", "email_address") ?? entries.find(([, v]) => EMAIL_RE.test(v))?.[1] ?? null;
     const phone = find("phone", "mobile", "contact", "phone_number") ?? entries.find(([, v]) => PHONE_RE.test(v))?.[1] ?? null;
-    const message = find("message", "notes", "enquiry", "details", "comments") ?? entries.find(([k]) => /message|notes|details/i.test(k))?.[1] ?? null;
+    const message =
+      find("message", "notes", "enquiry", "details", "comments") ??
+      entries.find(([k]) => /message|notes|details/i.test(k))?.[1] ??
+      null;
 
     const safeFormName = (formName || "Contact form").slice(0, 80);
-    createEnquiry({
+    await createEnquiry({
       tenantId: tenant.id,
       formName: safeFormName,
       name: name ? name.slice(0, 160) : null,

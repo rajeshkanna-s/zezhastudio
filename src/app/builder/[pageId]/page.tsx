@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireTenant } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import { query } from "@/lib/db";
 import { getLivePublicationId, getPage, getPages, getTheme } from "@/lib/site";
 import { listModules } from "@/lib/modules";
 import { getModuleRenderData } from "@/lib/publicSite";
@@ -18,33 +18,41 @@ export default async function BuilderPage({ params }: { params: Promise<{ pageId
   const id = Number(pageId);
   if (!Number.isFinite(id)) notFound();
 
-  const page = getPage(tenant.id, id);
+  const page = await getPage(tenant.id, id);
   if (!page) notFound();
 
   const sections = parseJson<Section[]>(page.sections, []);
-  const pages = getPages(tenant.id).map((p) => ({
+  const [pageRows, moduleRows, mediaRes, liveId] = await Promise.all([
+    getPages(tenant.id),
+    listModules(tenant.id),
+    query<{ id: number; filename: string }>(
+      `SELECT id, filename FROM media WHERE tenant_id = $1 ORDER BY id DESC LIMIT 24`,
+      [tenant.id]
+    ),
+    getLivePublicationId(tenant.id),
+  ]);
+
+  const pages = pageRows.map((p) => ({
     id: p.id,
     title: p.title,
     slug: p.slug,
     isHome: !!p.is_home,
   }));
   const theme = getTheme(tenant);
-  const modules = listModules(tenant.id).map((m) => ({ id: m.id, name: m.name }));
+  const modules = moduleRows.map((m) => ({ id: m.id, name: m.name }));
 
   const moduleData: Record<string, ModuleRenderData | null> = {};
   const ids = new Set<string>([""]);
   for (const s of sections) {
     if (s.type === "modules") ids.add(String(s.props?.moduleId ?? ""));
   }
-  for (const moduleId of ids) {
-    moduleData[moduleId] = getModuleRenderData(tenant.id, moduleId);
-  }
+  await Promise.all(
+    Array.from(ids).map(async (moduleId) => {
+      moduleData[moduleId] = await getModuleRenderData(tenant.id, moduleId);
+    })
+  );
 
-  const media = (
-    getDb()
-      .prepare(`SELECT id, filename FROM media WHERE tenant_id = ? ORDER BY id DESC LIMIT 24`)
-      .all(tenant.id) as Array<{ id: number; filename: string }>
-  ).map((m) => ({ id: m.id, filename: m.filename, url: `/api/media/${m.id}` }));
+  const media = mediaRes.rows.map((m) => ({ id: Number(m.id), filename: m.filename, url: `/api/media/${Number(m.id)}` }));
 
   return (
     <PageBuilder
@@ -64,7 +72,7 @@ export default async function BuilderPage({ params }: { params: Promise<{ pageId
       modules={modules}
       moduleData={moduleData}
       initialMedia={media}
-      hasLive={getLivePublicationId(tenant.id) !== null}
+      hasLive={liveId !== null}
     />
   );
 }

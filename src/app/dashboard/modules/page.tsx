@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ModulesPage() {
   const { tenant } = await requireTenant();
-  const modules = listModules(tenant.id);
+  const modules = await listModules(tenant.id);
 
   return (
     <div className="space-y-6">

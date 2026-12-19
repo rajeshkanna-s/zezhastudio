@@ -2,18 +2,22 @@ import { firstModuleWithData, getModuleFields, getModuleRow, listRecords } from 
 import { STARTER_MODULES } from "./templates";
 import type { ModuleRenderData } from "@/components/SectionRenderer";
 
-export function getModuleRenderData(tenantId: number, moduleIdRaw: string): ModuleRenderData | null {
+export async function getModuleRenderData(tenantId: number, moduleIdRaw: string): Promise<ModuleRenderData | null> {
   const moduleId = Number(moduleIdRaw || "0");
   if (Number.isFinite(moduleId) && moduleId > 0) {
-    const module = getModuleRow(tenantId, moduleId);
-    if (!module) return null;
+    const moduleRow = await getModuleRow(tenantId, moduleId);
+    if (!moduleRow) return null;
+    const [fields, records] = await Promise.all([
+      getModuleFields(moduleRow.id),
+      listRecords(tenantId, moduleRow.id, { limit: 24 }),
+    ]);
     return {
-      module,
-      fields: getModuleFields(module.id),
-      records: listRecords(tenantId, module.id, { limit: 24 }).map((r) => ({ id: r.id, data: r.data })),
+      module: moduleRow,
+      fields,
+      records: records.map((r) => ({ id: r.id, data: r.data })),
     };
   }
-  const first = firstModuleWithData(tenantId);
+  const first = await firstModuleWithData(tenantId);
   if (!first) return null;
   return {
     module: first.module,

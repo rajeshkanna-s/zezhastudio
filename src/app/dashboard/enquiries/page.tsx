@@ -50,8 +50,7 @@ export default async function EnquiriesPage({
   const sp = await searchParams;
   const status = FILTERS.some((f) => f.key === sp.status) ? sp.status! : "all";
   const query = (sp.q || "").trim().slice(0, 80);
-  const counts = getEnquiryCounts(tenant.id);
-  const all = listEnquiries(tenant.id);
+  const [counts, all] = await Promise.all([getEnquiryCounts(tenant.id), listEnquiries(tenant.id)]);
 
   const q = query.toLowerCase();
   const visible: EnquiryRow[] = all.filter((e) => {

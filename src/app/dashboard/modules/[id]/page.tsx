@@ -18,7 +18,7 @@ export default async function ModuleDetailPage({ params }: { params: Promise<{ i
   const moduleId = Number(id);
   if (!Number.isFinite(moduleId)) notFound();
 
-  const detail = getModuleDetail(tenant.id, moduleId);
+  const detail = await getModuleDetail(tenant.id, moduleId);
   if (!detail) notFound();
 
   const { module: mod, fields, records } = detail;

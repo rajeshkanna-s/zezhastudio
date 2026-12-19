@@ -15,8 +15,8 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {
   const user = await requireAdmin();
-  const stats = getAdminStats();
-  const tenants = listTenants();
+  const stats = await getAdminStats();
+  const tenants = await listTenants();
   const categoryLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label || id;
 
   const cards = [

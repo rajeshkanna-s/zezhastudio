@@ -18,7 +18,7 @@ export async function createWorkflowAction(_prev: WorkflowState, formData: FormD
     const title = String(formData.get("title") || "").trim();
     const body = String(formData.get("body") || "").trim();
     const url = String(formData.get("url") || "").trim();
-    createWorkflow(tenant.id, {
+    await createWorkflow(tenant.id, {
       name,
       trigger_type: trigger,
       action_type: action,
@@ -37,7 +37,7 @@ export async function toggleWorkflowAction(formData: FormData): Promise<void> {
   const id = Number(formData.get("id"));
   const enabled = String(formData.get("enabled")) === "1";
   if (!Number.isFinite(id)) return;
-  toggleWorkflow(tenant.id, id, enabled);
+  await toggleWorkflow(tenant.id, id, enabled);
   revalidatePath("/dashboard/workflows");
 }
 
@@ -45,6 +45,6 @@ export async function deleteWorkflowAction(formData: FormData): Promise<void> {
   const { tenant } = await requireTenant();
   const id = Number(formData.get("id"));
   if (!Number.isFinite(id)) return;
-  deleteWorkflow(tenant.id, id);
+  await deleteWorkflow(tenant.id, id);
   revalidatePath("/dashboard/workflows");
 }

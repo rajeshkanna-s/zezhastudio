@@ -86,28 +86,47 @@ export default function AuthForm({
 
       {mode === "login" && demo && demo.length > 0 && (
         <div className="mt-8 rounded-2xl border border-line bg-cream p-5">
-          <p className="label">Try a demo account</p>
-          <div className="mt-3 space-y-2">
+          <div className="flex items-center justify-between gap-2">
+            <p className="label">Default showcase login details</p>
+            <span className="chip bg-brand/10 text-[10px] text-brand">Showcase</span>
+          </div>
+          <div className="mt-3 space-y-2.5">
             {demo.map((d) => (
-              <button
+              <div
                 key={d.email}
-                type="button"
-                onClick={() => {
-                  setEmail(d.email);
-                  setPassword(d.password);
-                }}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-white px-3.5 py-2.5 text-left text-sm transition hover:border-ink/40"
+                className="rounded-xl border border-line bg-white p-3.5 transition hover:border-ink/35"
               >
-                <span>
-                  <span className="block font-semibold">{d.label}</span>
-                  <span className="block text-xs text-muted">{d.note}</span>
-                </span>
-                <span className="shrink-0 text-xs font-semibold text-brand">Fill in</span>
-              </button>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className="block text-sm font-semibold text-ink">{d.label}</span>
+                    <span className="block text-xs text-muted">{d.note}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEmail(d.email);
+                      setPassword(d.password);
+                    }}
+                    className="shrink-0 rounded-full border border-brand/30 bg-brand/5 px-3 py-1 text-xs font-semibold text-brand transition hover:bg-brand hover:text-white"
+                  >
+                    Fill in
+                  </button>
+                </div>
+                <dl className="mt-2.5 grid gap-1.5 rounded-lg border border-line/70 bg-paper/60 px-3 py-2 text-xs sm:grid-cols-2">
+                  <div className="min-w-0">
+                    <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Email</dt>
+                    <dd className="select-all truncate font-mono font-medium text-ink">{d.email}</dd>
+                  </div>
+                  <div className="min-w-0">
+                    <dt className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">Password</dt>
+                    <dd className="select-all truncate font-mono font-medium text-ink">{d.password}</dd>
+                  </div>
+                </dl>
+              </div>
             ))}
           </div>
           <p className="mt-3 text-xs leading-relaxed text-muted">
-            Demo credentials are for exploring this build. Use the button to fill the form, then press Sign in.
+            Showcase credentials are shown here for quick testing. Click <span className="font-semibold text-ink">Fill in</span> (or copy them above), then press <span className="font-semibold text-ink">Sign in</span>.
           </p>
         </div>
       )}

@@ -1,6 +1,6 @@
 import SectionRenderer, { type ModuleRenderData, type SubmitAction } from "./SectionRenderer";
 import { SiteFooter, SiteNav, type SiteBrand } from "./SiteChrome";
-import { themeStyle } from "@/lib/theme";
+import { resolveDesignStyle, themeStyle } from "@/lib/theme";
 import type { Section, Theme } from "@/lib/types";
 
 export interface PublicPageProps {
@@ -27,9 +27,18 @@ export default function PublicPageView({
   submitAction,
 }: PublicPageProps) {
   const visible = sections.filter((s) => !s.hidden);
+  const designStyle = brand.designStyle ?? resolveDesignStyle(theme, brand.slug);
+  const resolvedBrand: SiteBrand = { ...brand, designStyle };
   return (
-    <div style={themeStyle(theme)} className="flex min-h-screen flex-col">
-      <SiteNav brand={brand} pages={pages} currentSlug={currentSlug} linkBase={linkBase} interactive={interactive} />
+    <div style={themeStyle(theme)} data-design-style={designStyle} className="flex min-h-screen flex-col">
+      <SiteNav
+        brand={resolvedBrand}
+        pages={pages}
+        currentSlug={currentSlug}
+        linkBase={linkBase}
+        interactive={interactive}
+        designStyle={designStyle}
+      />
       <main className="flex-1">
         {visible.map((section) => {
           const moduleData =
@@ -42,16 +51,23 @@ export default function PublicPageView({
               ctx={{
                 mode: interactive ? "live" : "canvas",
                 linkBase,
-                tenant: brand,
+                tenant: resolvedBrand,
                 moduleData,
                 submitAction,
                 pageSlug: currentSlug ?? null,
+                designStyle,
               }}
             />
           );
         })}
       </main>
-      <SiteFooter brand={brand} pages={pages} linkBase={linkBase} interactive={interactive} />
+      <SiteFooter
+        brand={resolvedBrand}
+        pages={pages}
+        linkBase={linkBase}
+        interactive={interactive}
+        designStyle={designStyle}
+      />
     </div>
   );
 }

@@ -37,18 +37,22 @@ export default async function DashboardOverview({
   const { user, tenant } = await requireTenant();
   const { welcome } = await searchParams;
 
-  const pages = getPages(tenant.id);
+  const [pages, counts, allEnquiries, modules, workflows, notifications, unread, live, draft, publications] =
+    await Promise.all([
+      getPages(tenant.id),
+      getEnquiryCounts(tenant.id),
+      listEnquiries(tenant.id),
+      listModules(tenant.id),
+      listWorkflows(tenant.id),
+      listNotifications(tenant.id, 8),
+      countUnreadNotifications(tenant.id),
+      getLive(tenant.id),
+      getDraftSnapshot(tenant.id),
+      getPublications(tenant.id),
+    ]);
   const home = pages.find((p) => p.is_home) ?? pages[0];
-  const counts = getEnquiryCounts(tenant.id);
-  const enquiries = listEnquiries(tenant.id).slice(0, 5);
-  const modules = listModules(tenant.id);
+  const enquiries = allEnquiries.slice(0, 5);
   const recordCount = modules.reduce((sum, m) => sum + m.record_count, 0);
-  const workflows = listWorkflows(tenant.id);
-  const notifications = listNotifications(tenant.id, 8);
-  const unread = countUnreadNotifications(tenant.id);
-  const live = getLive(tenant.id);
-  const draft = getDraftSnapshot(tenant.id);
-  const publications = getPublications(tenant.id);
   const hasChanges = JSON.stringify(draft) !== JSON.stringify(live?.snapshot ?? null) && !!live;
   const theme = getTheme(tenant);
   const tpl = getTemplate(tenant.template_id);

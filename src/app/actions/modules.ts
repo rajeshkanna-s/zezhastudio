@@ -40,12 +40,12 @@ export async function saveModuleAction(input: {
     };
     let id: number;
     if (input.id) {
-      const existing = getModuleRow(tenant.id, Number(input.id));
+      const existing = await getModuleRow(tenant.id, Number(input.id));
       if (!existing) return { ok: false, error: "Module not found." };
-      updateModule(tenant.id, existing.id, payload);
+      await updateModule(tenant.id, existing.id, payload);
       id = existing.id;
     } else {
-      id = createModule(tenant.id, payload);
+      id = await createModule(tenant.id, payload);
     }
     revalidatePath("/dashboard/modules");
     revalidatePath(`/dashboard/modules/${id}`);
@@ -59,7 +59,7 @@ export async function deleteModuleAction(formData: FormData): Promise<void> {
   const { tenant } = await requireTenant();
   const id = Number(formData.get("id"));
   if (!Number.isFinite(id)) return;
-  deleteModule(tenant.id, id);
+  await deleteModule(tenant.id, id);
   revalidatePath("/dashboard/modules");
 }
 
@@ -69,12 +69,12 @@ export async function createRecordAction(
 ): Promise<{ ok: boolean; error?: string }> {
   try {
     const { tenant } = await requireTenant();
-    const mod = getModuleRow(tenant.id, Number(moduleId));
+    const mod = await getModuleRow(tenant.id, Number(moduleId));
     if (!mod) return { ok: false, error: "Module not found." };
-    const recordId = createRecord(tenant.id, mod.id, data || {});
+    const recordId = await createRecord(tenant.id, mod.id, data || {});
     revalidatePath(`/dashboard/modules/${mod.id}`);
     revalidatePath("/dashboard/modules");
-    const fields = getModuleFields(mod.id);
+    const fields = await getModuleFields(mod.id);
     const clean: Record<string, string> = {};
     for (const f of fields) clean[f.key] = data?.[f.key] == null ? "" : String(data[f.key]);
     try {
@@ -99,7 +99,7 @@ export async function updateRecordAction(
 ): Promise<{ ok: boolean; error?: string }> {
   try {
     const { tenant } = await requireTenant();
-    updateRecord(tenant.id, Number(recordId), data || {});
+    await updateRecord(tenant.id, Number(recordId), data || {});
     revalidatePath("/dashboard/modules");
     return { ok: true };
   } catch (err) {
@@ -112,7 +112,7 @@ export async function deleteRecordAction(formData: FormData): Promise<void> {
   const id = Number(formData.get("id"));
   const moduleId = Number(formData.get("moduleId"));
   if (!Number.isFinite(id)) return;
-  deleteRecord(tenant.id, id);
+  await deleteRecord(tenant.id, id);
   revalidatePath("/dashboard/modules");
   if (Number.isFinite(moduleId)) revalidatePath(`/dashboard/modules/${moduleId}`);
 }

@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export default async function PagesPage() {
   const { tenant } = await requireTenant();
-  const pages = getPages(tenant.id);
+  const pages = await getPages(tenant.id);
 
   return (
     <div className="space-y-6">

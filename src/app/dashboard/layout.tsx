@@ -2,25 +2,29 @@ import { requireTenant } from "@/lib/auth";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 import { countUnreadNotifications, getEnquiryCounts, getLivePublicationId, getPages } from "@/lib/site";
 import { listModules } from "@/lib/modules";
-import { getDb } from "@/lib/db";
+import { queryOne } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, tenant } = await requireTenant();
-  const counts = getEnquiryCounts(tenant.id);
-  const unread = countUnreadNotifications(tenant.id);
-  const pages = getPages(tenant.id);
-  const modules = listModules(tenant.id);
-  const liveId = getLivePublicationId(tenant.id);
+  const [counts, unread, pages, modules, liveId] = await Promise.all([
+    getEnquiryCounts(tenant.id),
+    countUnreadNotifications(tenant.id),
+    getPages(tenant.id),
+    listModules(tenant.id),
+    getLivePublicationId(tenant.id),
+  ]);
   const live = liveId
-    ? (getDb().prepare(`SELECT version FROM publications WHERE id = ?`).get(liveId) as { version: number } | undefined)
-    : undefined;
+    ? await queryOne<{ version: number }>(`SELECT version FROM publications WHERE id = $1`, [liveId])
+    : null;
 
   return (
     <DashboardShell
       user={{ name: user.name, email: user.email, isAdmin: !!user.is_admin }}
       tenant={{ name: tenant.name, slug: tenant.slug }}
       counts={{ enquiriesNew: counts.new, unread, pages: pages.length, modules: modules.length }}
-      liveVersion={live?.version ?? null}
+      liveVersion={live ? Number(live.version) : null}
     >
       {children}
     </DashboardShell>

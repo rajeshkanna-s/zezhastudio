@@ -11,7 +11,7 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function LoginPage() {
   const user = await getSessionUser();
   if (user) {
-    const tenant = getTenantForUser(user.id);
+    const tenant = await getTenantForUser(user.id);
     redirect(tenant ? "/dashboard" : user.is_admin ? "/admin" : "/onboarding");
   }
 
@@ -61,6 +61,7 @@ export default async function LoginPage() {
             mode="login"
             demo={[
               { label: "Demo owner", email: "demo@zezha.in", password: "demo1234", note: "Saffron Table — owner dashboard" },
+              { label: "Hospital owner", email: "ananya@carefirst.in", password: "carefirst1234", note: "CareFirst Hospital — owner dashboard" },
               { label: "Platform admin", email: "admin@zezha.in", password: "admin1234", note: "Super admin dashboard" },
             ]}
           />

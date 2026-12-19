@@ -6,6 +6,7 @@ import type { SiteBrand } from "./SiteChrome";
 import { getLiveBySlug, getTenantBySlug } from "@/lib/site";
 import { getModuleRenderData } from "@/lib/publicSite";
 import { submitPublicForm } from "@/app/s/[slug]/actions";
+import type { ModuleRenderData } from "./SectionRenderer";
 
 function SiteNotice({ title, text }: { title: string; text: string }) {
   return (
@@ -24,7 +25,7 @@ function SiteNotice({ title, text }: { title: string; text: string }) {
 }
 
 export default async function LiveSitePage({ slug, pageSlug }: { slug: string; pageSlug?: string }) {
-  const tenant = getTenantBySlug(slug);
+  const tenant = await getTenantBySlug(slug);
   if (!tenant) {
     return (
       <SiteNotice
@@ -41,7 +42,7 @@ export default async function LiveSitePage({ slug, pageSlug }: { slug: string; p
       />
     );
   }
-  const live = getLiveBySlug(slug);
+  const live = await getLiveBySlug(slug);
   if (!live) {
     return (
       <SiteNotice
@@ -66,6 +67,17 @@ export default async function LiveSitePage({ slug, pageSlug }: { slug: string; p
     address: tenant.address,
   };
 
+  const moduleDataMap: Record<string, ModuleRenderData | null> = {};
+  const moduleIds = new Set<string>();
+  for (const s of page.sections) {
+    if (s.type === "modules") moduleIds.add(String(s.props?.moduleId ?? ""));
+  }
+  await Promise.all(
+    Array.from(moduleIds).map(async (moduleId) => {
+      moduleDataMap[moduleId] = await getModuleRenderData(tenant.id, moduleId);
+    })
+  );
+
   const submitAction = submitPublicForm.bind(null, tenant.slug);
 
   return (
@@ -76,7 +88,7 @@ export default async function LiveSitePage({ slug, pageSlug }: { slug: string; p
       currentSlug={page.slug}
       sections={page.sections}
       linkBase={`/s/${tenant.slug}`}
-      getModuleData={(moduleId) => getModuleRenderData(tenant.id, moduleId)}
+      getModuleData={(moduleId) => moduleDataMap[moduleId] ?? null}
       submitAction={submitAction}
     />
   );

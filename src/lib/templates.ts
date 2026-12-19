@@ -77,7 +77,7 @@ function hospitalTemplates(): TemplateDef[] {
     tagline: "Multispeciality care with a human touch",
     description: "A calm, trustworthy site for hospitals and clinics — departments, doctors, appointments.",
     featuredImage: "/stock/hospital-hero.jpg",
-    theme: theme({ primary: "#0b7772", accent: "#e8a52c", background: "#ffffff", surface: "#eef7f5", ink: "#11211f", muted: "#566b67", headingFont: "fraunces", radius: "lg" }),
+    theme: theme({ primary: "#0b7772", accent: "#e8a52c", background: "#ffffff", surface: "#eef7f5", ink: "#11211f", muted: "#566b67", headingFont: "fraunces", radius: "lg", designStyle: "classic" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -213,7 +213,7 @@ function hospitalTemplates(): TemplateDef[] {
     tagline: "Advanced medicine, delivered with empathy",
     description: "A confident, specialist-led design for multi-speciality hospitals and tertiary care centres.",
     featuredImage: "/stock/hospital-team.jpg",
-    theme: theme({ primary: "#17356f", primaryInk: "#ffffff", accent: "#2f9bd6", background: "#f5f7fb", surface: "#ffffff", ink: "#0e1b36", muted: "#58657e", headingFont: "playfair", bodyFont: "manrope", radius: "sm" }),
+    theme: theme({ primary: "#17356f", primaryInk: "#ffffff", accent: "#2f9bd6", background: "#f5f7fb", surface: "#ffffff", ink: "#0e1b36", muted: "#58657e", headingFont: "playfair", bodyFont: "manrope", radius: "sm", designStyle: "editorial" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -364,7 +364,7 @@ function restaurantTemplates(): TemplateDef[] {
     tagline: "Regional Indian kitchen, cooked over fire",
     description: "A warm, editorial template with menu, gallery and table reservations.",
     featuredImage: "/stock/restaurant-food.jpg",
-    theme: theme({ primary: "#b5461f", primaryInk: "#ffffff", accent: "#e0a638", background: "#fbf5ec", surface: "#f3e8d7", ink: "#2b1a12", muted: "#7a665c", headingFont: "fraunces", radius: "lg" }),
+    theme: theme({ primary: "#b5461f", primaryInk: "#ffffff", accent: "#e0a638", background: "#fbf5ec", surface: "#f3e8d7", ink: "#2b1a12", muted: "#7a665c", headingFont: "fraunces", radius: "lg", designStyle: "luxe" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -415,7 +415,7 @@ function restaurantTemplates(): TemplateDef[] {
             images: [
               { url: "/stock/restaurant-hero.jpg", caption: "The main dining room" },
               { url: "/stock/restaurant-food.jpg", caption: "A festive thali spread" },
-              { url: "/stock/estate-interior.jpg", caption: "The upstairs terrace" },
+              { url: "/stock/restaurant-2.jpg", caption: "The upstairs terrace" },
             ],
           }),
           S("testimonials", {
@@ -530,7 +530,7 @@ function restaurantTemplates(): TemplateDef[] {
     tagline: "French-Indian plates, natural wine and late-night dessert",
     description: "A dark, candle-lit template for bistros, wine bars and evening dining.",
     featuredImage: "/stock/restaurant-hero.jpg",
-    theme: theme({ primary: "#d4a24c", primaryInk: "#17140f", accent: "#e8c47a", background: "#111110", surface: "#1b1b18", ink: "#f4efe6", muted: "#a8a296", headingFont: "playfair", bodyFont: "manrope", radius: "sm", dark: true }),
+    theme: theme({ primary: "#d4a24c", primaryInk: "#17140f", accent: "#e8c47a", background: "#111110", surface: "#1b1b18", ink: "#f4efe6", muted: "#a8a296", headingFont: "playfair", bodyFont: "manrope", radius: "sm", dark: true, designStyle: "noir" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -686,7 +686,7 @@ function schoolTemplates(): TemplateDef[] {
     tagline: "Curious minds. Confident futures.",
     description: "A friendly, structured template for schools — programmes, admissions and campus life.",
     featuredImage: "/stock/school-hero.jpg",
-    theme: theme({ primary: "#1d3d8f", accent: "#f4b31a", background: "#fffdf4", surface: "#f5efdd", ink: "#17213a", muted: "#5c657d", headingFont: "fraunces", radius: "lg" }),
+    theme: theme({ primary: "#1d3d8f", accent: "#f4b31a", background: "#fffdf4", surface: "#f5efdd", ink: "#17213a", muted: "#5c657d", headingFont: "fraunces", radius: "lg", designStyle: "fresh" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -844,7 +844,7 @@ function schoolTemplates(): TemplateDef[] {
     tagline: "A world-class education, in the heart of the city",
     description: "A crisp, modern template for international schools and colleges.",
     featuredImage: "/stock/school-campus.jpg",
-    theme: theme({ primary: "#4338ca", primaryInk: "#ffffff", accent: "#16a34a", background: "#f3f5fb", surface: "#ffffff", ink: "#141b2d", muted: "#5b6478", headingFont: "space", bodyFont: "dm", radius: "md" }),
+    theme: theme({ primary: "#4338ca", primaryInk: "#ffffff", accent: "#16a34a", background: "#f3f5fb", surface: "#ffffff", ink: "#141b2d", muted: "#5b6478", headingFont: "space", bodyFont: "dm", radius: "md", designStyle: "coastal" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -998,7 +998,7 @@ function realEstateTemplates(): TemplateDef[] {
     tagline: "Homes with a little more heart",
     description: "A calm, trustworthy template for builders, brokers and property consultants.",
     featuredImage: "/stock/estate-hero.jpg",
-    theme: theme({ primary: "#1e4f3c", primaryInk: "#ffffff", accent: "#c39a2e", background: "#f8f6f0", surface: "#ece7da", ink: "#18241d", muted: "#5f6b63", headingFont: "playfair", bodyFont: "dm", radius: "md" }),
+    theme: theme({ primary: "#1e4f3c", primaryInk: "#ffffff", accent: "#c39a2e", background: "#f8f6f0", surface: "#ece7da", ink: "#18241d", muted: "#5f6b63", headingFont: "playfair", bodyFont: "dm", radius: "md", designStyle: "premier" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -1149,7 +1149,7 @@ function realEstateTemplates(): TemplateDef[] {
     tagline: "Addresses that speak for themselves",
     description: "A dark, luxurious template for high-end developers and premium property consultancies.",
     featuredImage: "/stock/estate-interior.jpg",
-    theme: theme({ primary: "#dcb35c", primaryInk: "#1a1608", accent: "#dcb35c", background: "#15171b", surface: "#1e2127", ink: "#f3f4f6", muted: "#a1a7b3", headingFont: "manrope", bodyFont: "manrope", radius: "sm", dark: true }),
+    theme: theme({ primary: "#dcb35c", primaryInk: "#1a1608", accent: "#dcb35c", background: "#15171b", surface: "#1e2127", ink: "#f3f4f6", muted: "#a1a7b3", headingFont: "manrope", bodyFont: "manrope", radius: "sm", dark: true, designStyle: "noir" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -1299,7 +1299,7 @@ function autoTemplates(): TemplateDef[] {
     tagline: "Find the drive that feels like yours",
     description: "A dark, high-energy template for multi-brand car showrooms and dealerships.",
     featuredImage: "/stock/auto-hero.jpg",
-    theme: theme({ primary: "#e11d2e", primaryInk: "#ffffff", accent: "#f97316", background: "#0d0d0f", surface: "#17171a", ink: "#f5f5f5", muted: "#a3a3ad", headingFont: "space", bodyFont: "dm", radius: "sm", dark: true }),
+    theme: theme({ primary: "#e11d2e", primaryInk: "#ffffff", accent: "#f97316", background: "#0d0d0f", surface: "#17171a", ink: "#f5f5f5", muted: "#a3a3ad", headingFont: "space", bodyFont: "dm", radius: "sm", dark: true, designStyle: "bold" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,
@@ -1446,7 +1446,7 @@ function autoTemplates(): TemplateDef[] {
     tagline: "Good cars. Honest prices.",
     description: "A bright, friendly template for family-run dealerships and certified pre-owned car sellers.",
     featuredImage: "/stock/auto-interior.jpg",
-    theme: theme({ primary: "#1d4ed8", primaryInk: "#ffffff", accent: "#f59e0b", background: "#ffffff", surface: "#f1f5f9", ink: "#0f172a", muted: "#64748b", headingFont: "manrope", bodyFont: "manrope", radius: "md" }),
+    theme: theme({ primary: "#1d4ed8", primaryInk: "#ffffff", accent: "#f59e0b", background: "#ffffff", surface: "#f1f5f9", ink: "#0f172a", muted: "#64748b", headingFont: "manrope", bodyFont: "manrope", radius: "md", designStyle: "minimal" }),
     pages: [
       {
         title: "Home", slug: "home", isHome: true,

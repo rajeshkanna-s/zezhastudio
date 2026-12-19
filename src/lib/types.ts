@@ -20,6 +20,31 @@ export const RADII: Record<RadiusKey, { label: string; value: string }> = {
   xl: { label: "Pill", value: "32px" },
 };
 
+export type DesignStyleKey =
+  | "classic"
+  | "modern"
+  | "bold"
+  | "luxe"
+  | "fresh"
+  | "editorial"
+  | "coastal"
+  | "minimal"
+  | "premier"
+  | "noir";
+
+export const DESIGN_STYLES: Record<DesignStyleKey, { label: string; header: "atelier" | "masthead" | "glass" | "statement" | "hairline"; footer: "monumental" | "obsidian" | "editorial" | "coastal" }> = {
+  classic: { label: "Classic Atelier", header: "hairline", footer: "editorial" },
+  modern: { label: "Modern Glass", header: "glass", footer: "obsidian" },
+  bold: { label: "Bold Statement", header: "statement", footer: "obsidian" },
+  luxe: { label: "Signature Luxe", header: "atelier", footer: "monumental" },
+  fresh: { label: "Fresh Botanical", header: "statement", footer: "coastal" },
+  editorial: { label: "Editorial Press", header: "masthead", footer: "monumental" },
+  coastal: { label: "Coastal Resort", header: "glass", footer: "coastal" },
+  minimal: { label: "Quiet Minimal", header: "hairline", footer: "editorial" },
+  premier: { label: "Premier Estate", header: "atelier", footer: "obsidian" },
+  noir: { label: "Noir Prestige", header: "atelier", footer: "monumental" },
+};
+
 export interface Theme {
   primary: string;
   primaryInk: string;
@@ -32,6 +57,7 @@ export interface Theme {
   bodyFont: FontKey;
   radius: RadiusKey;
   dark: boolean;
+  designStyle?: DesignStyleKey;
 }
 
 export type SectionType =

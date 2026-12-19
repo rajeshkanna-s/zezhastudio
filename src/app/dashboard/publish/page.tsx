@@ -14,10 +14,12 @@ export const dynamic = "force-dynamic";
 
 export default async function PublishPage() {
   const { tenant } = await requireTenant();
-  const draft = getDraftSnapshot(tenant.id);
-  const live = getLive(tenant.id);
-  const publications = getPublications(tenant.id);
-  const livePubId = getLivePublicationId(tenant.id);
+  const [draft, live, publications, livePubId] = await Promise.all([
+    getDraftSnapshot(tenant.id),
+    getLive(tenant.id),
+    getPublications(tenant.id),
+    getLivePublicationId(tenant.id),
+  ]);
 
   const draftSummary = draft ? snapshotSummary(draft) : { pages: 0, sections: 0 };
   const liveSummary = live ? snapshotSummary(live.snapshot) : null;

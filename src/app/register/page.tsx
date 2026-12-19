@@ -17,7 +17,7 @@ export default async function RegisterPage({
 }) {
   const user = await getSessionUser();
   if (user) {
-    const tenant = getTenantForUser(user.id);
+    const tenant = await getTenantForUser(user.id);
     redirect(tenant ? "/dashboard" : "/onboarding");
   }
   const { template } = await searchParams;

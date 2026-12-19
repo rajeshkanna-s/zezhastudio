@@ -27,8 +27,7 @@ function actionLabel(value: string): string {
 
 export default async function WorkflowsPage() {
   const { tenant } = await requireTenant();
-  const workflows = listWorkflows(tenant.id);
-  const runs = listRuns(tenant.id, 30);
+  const [workflows, runs] = await Promise.all([listWorkflows(tenant.id), listRuns(tenant.id, 30)]);
   const activeCount = workflows.filter((w) => w.enabled).length;
 
   return (

@@ -1,7 +1,7 @@
 import { ensureContrast, rotateHue } from "./color";
 import { STOCK_PHOTO_COUNTS } from "./stockPhotos";
 import { SECTION_DEFS } from "./sections";
-import type { CategoryDef, Section, SectionType, SectionVariant, TemplateDef, Theme } from "./types";
+import type { CategoryDef, DesignStyleKey, Section, SectionType, SectionVariant, TemplateDef, Theme } from "./types";
 
 interface CatalogCategory {
   id: string;
@@ -515,7 +515,7 @@ function buildTemplate(cat: CatalogCategory, style: StylePreset, index: number, 
     tagline: cat.tagline,
     description: `A complete ${cat.label.toLowerCase()} site — ${cat.blurb.toLowerCase()}. ${style.blurb}`,
     featuredImage: plan.hero,
-    theme: categoryTheme(style.theme, catIndex, index),
+    theme: { ...categoryTheme(style.theme, catIndex, index), designStyle: style.key as DesignStyleKey },
     pages: [
       { title: "Home", slug: "home", isHome: true, sections: homeSections(cat, style, index, catIndex, plan) },
       { title: cat.pageTitle, slug: cat.pageSlug, sections: offeringsSections(cat, index, catIndex, plan) },

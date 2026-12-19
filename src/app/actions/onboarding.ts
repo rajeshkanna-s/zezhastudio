@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { getDb } from "@/lib/db";
+import { queryOne, withTx } from "@/lib/db";
 import { getTenantForUser, requireUser } from "@/lib/auth";
 import { createPublication, provisionTenant } from "@/lib/provision";
 import { getTemplate } from "@/lib/templates";
@@ -18,7 +18,7 @@ const RESERVED = new Set([
 
 export async function createSiteAction(_prev: OnboardingState, formData: FormData): Promise<OnboardingState> {
   const user = await requireUser();
-  if (getTenantForUser(user.id)) redirect("/dashboard");
+  if (await getTenantForUser(user.id)) redirect("/dashboard");
 
   const name = String(formData.get("name") || "").trim();
   const templateId = String(formData.get("template") || "").trim();
@@ -38,21 +38,22 @@ export async function createSiteAction(_prev: OnboardingState, formData: FormDat
   if (slug.length > 48) return { error: "Your site address is too long — keep it under 48 characters." };
   if (RESERVED.has(slug)) return { error: `“${slug}” is reserved. Please pick another address.` };
 
-  const db = getDb();
-  const taken = db.prepare(`SELECT id FROM tenants WHERE slug = ?`).get(slug);
+  const taken = await queryOne<{ id: number }>(`SELECT id FROM tenants WHERE slug = $1`, [slug]);
   if (taken) return { error: `The address “${slug}” is already taken. Try another one.` };
 
-  const { tenantId } = provisionTenant(db, {
-    ownerId: user.id,
-    name,
-    slug,
-    category: tpl.category,
-    templateId: tpl.id,
-    tagline: tagline || undefined,
-    phone,
-    email,
-    address,
+  await withTx(async (tx) => {
+    const { tenantId } = await provisionTenant(tx, {
+      ownerId: user.id,
+      name,
+      slug,
+      category: tpl.category,
+      templateId: tpl.id,
+      tagline: tagline || undefined,
+      phone,
+      email,
+      address,
+    });
+    await createPublication(tx, tenantId, "Initial launch");
   });
-  createPublication(db, tenantId, "Initial launch");
   redirect("/dashboard?welcome=1");
 }

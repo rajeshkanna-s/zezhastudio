@@ -1,4 +1,4 @@
-import { getDb } from "./db";
+import { query, queryOne, withTx } from "./db";
 import { slugify } from "./utils";
 import type { ModuleFieldRow, ModuleRow } from "./types";
 
@@ -19,79 +19,94 @@ export interface FieldInput {
   options?: string | null;
 }
 
-export function listModules(tenantId: number): Array<ModuleRow & { record_count: number; field_count: number }> {
-  return getDb()
-    .prepare(
-      `SELECT m.*,
-        (SELECT COUNT(*) FROM module_records r WHERE r.module_id = m.id) AS record_count,
-        (SELECT COUNT(*) FROM module_fields f WHERE f.module_id = m.id) AS field_count
-       FROM modules m WHERE m.tenant_id = ? ORDER BY m.id ASC`
-    )
-    .all(tenantId) as Array<ModuleRow & { record_count: number; field_count: number }>;
-}
-
-export function getModuleRow(tenantId: number, moduleId: number): ModuleRow | null {
-  return (
-    (getDb().prepare(`SELECT * FROM modules WHERE tenant_id = ? AND id = ?`).get(tenantId, moduleId) as ModuleRow | undefined) ??
-    null
+export async function listModules(
+  tenantId: number
+): Promise<Array<ModuleRow & { record_count: number; field_count: number }>> {
+  const res = await query<ModuleRow & { record_count: string | number; field_count: string | number }>(
+    `SELECT m.*,
+      (SELECT COUNT(*) FROM module_records r WHERE r.module_id = m.id) AS record_count,
+      (SELECT COUNT(*) FROM module_fields f WHERE f.module_id = m.id) AS field_count
+     FROM modules m WHERE m.tenant_id = $1 ORDER BY m.id ASC`,
+    [tenantId]
   );
+  return res.rows.map((r) => ({
+    ...r,
+    record_count: Number(r.record_count),
+    field_count: Number(r.field_count),
+  }));
 }
 
-export function getModuleFields(moduleId: number): ModuleFieldRow[] {
-  return getDb().prepare(`SELECT * FROM module_fields WHERE module_id = ? ORDER BY sort ASC, id ASC`).all(moduleId) as ModuleFieldRow[];
+export async function getModuleRow(tenantId: number, moduleId: number): Promise<ModuleRow | null> {
+  return queryOne<ModuleRow>(`SELECT * FROM modules WHERE tenant_id = $1 AND id = $2`, [tenantId, moduleId]);
 }
 
-export function getModuleDetail(tenantId: number, moduleId: number): {
+export async function getModuleFields(moduleId: number): Promise<ModuleFieldRow[]> {
+  const res = await query<ModuleFieldRow>(
+    `SELECT * FROM module_fields WHERE module_id = $1 ORDER BY sort ASC, id ASC`,
+    [moduleId]
+  );
+  return res.rows;
+}
+
+export async function getModuleDetail(tenantId: number, moduleId: number): Promise<{
   module: ModuleRow;
   fields: ModuleFieldRow[];
   records: ModuleRecordRow[];
-} | null {
-  const module = getModuleRow(tenantId, moduleId);
-  if (!module) return null;
-  const fields = getModuleFields(moduleId);
-  const records = getDb()
-    .prepare(`SELECT * FROM module_records WHERE tenant_id = ? AND module_id = ? ORDER BY created_at DESC, id DESC`)
-    .all(tenantId, moduleId) as ModuleRecordRow[];
-  return { module, fields, records };
+} | null> {
+  const moduleRow = await getModuleRow(tenantId, moduleId);
+  if (!moduleRow) return null;
+  const [fields, recordsRes] = await Promise.all([
+    getModuleFields(moduleId),
+    query<ModuleRecordRow>(
+      `SELECT * FROM module_records WHERE tenant_id = $1 AND module_id = $2 ORDER BY created_at DESC, id DESC`,
+      [tenantId, moduleId]
+    ),
+  ]);
+  return { module: moduleRow, fields, records: recordsRes.rows };
 }
 
-export function listRecords(
+export async function listRecords(
   tenantId: number,
   moduleId: number,
   opts: { search?: string; limit?: number } = {}
-): ModuleRecordRow[] {
-  const db = getDb();
+): Promise<ModuleRecordRow[]> {
   const limit = Math.max(1, Math.min(opts.limit ?? 200, 500));
   const search = (opts.search ?? "").trim().toLowerCase();
   if (search) {
-    return db
-      .prepare(
-        `SELECT * FROM module_records WHERE tenant_id = ? AND module_id = ? AND lower(data) LIKE ? ORDER BY created_at DESC, id DESC LIMIT ?`
-      )
-      .all(tenantId, moduleId, `%${search}%`, limit) as ModuleRecordRow[];
+    const res = await query<ModuleRecordRow>(
+      `SELECT * FROM module_records
+       WHERE tenant_id = $1 AND module_id = $2 AND LOWER(data) LIKE $3
+       ORDER BY created_at DESC, id DESC LIMIT $4`,
+      [tenantId, moduleId, `%${search}%`, limit]
+    );
+    return res.rows;
   }
-  return db
-    .prepare(`SELECT * FROM module_records WHERE tenant_id = ? AND module_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`)
-    .all(tenantId, moduleId, limit) as ModuleRecordRow[];
+  const res = await query<ModuleRecordRow>(
+    `SELECT * FROM module_records WHERE tenant_id = $1 AND module_id = $2 ORDER BY created_at DESC, id DESC LIMIT $3`,
+    [tenantId, moduleId, limit]
+  );
+  return res.rows;
 }
 
-export function firstModuleWithData(tenantId: number): { module: ModuleRow; fields: ModuleFieldRow[]; records: ModuleRecordRow[] } | null {
-  const db = getDb();
-  const mod = db
-    .prepare(
-      `SELECT m.* FROM modules m WHERE m.tenant_id = ?
-       ORDER BY (SELECT COUNT(*) FROM module_records r WHERE r.module_id = m.id) DESC, m.id ASC LIMIT 1`
-    )
-    .get(tenantId) as ModuleRow | undefined;
+export async function firstModuleWithData(
+  tenantId: number
+): Promise<{ module: ModuleRow; fields: ModuleFieldRow[]; records: ModuleRecordRow[] } | null> {
+  const mod = await queryOne<ModuleRow>(
+    `SELECT m.* FROM modules m WHERE m.tenant_id = $1
+     ORDER BY (SELECT COUNT(*) FROM module_records r WHERE r.module_id = m.id) DESC, m.id ASC LIMIT 1`,
+    [tenantId]
+  );
   if (!mod) return null;
-  return {
-    module: mod,
-    fields: getModuleFields(mod.id),
-    records: listRecords(tenantId, mod.id, { limit: 24 }),
-  };
+  const [fields, records] = await Promise.all([
+    getModuleFields(mod.id),
+    listRecords(tenantId, mod.id, { limit: 24 }),
+  ]);
+  return { module: mod, fields, records };
 }
 
-function normalizeFields(input: FieldInput[]): Array<{ key: string; label: string; type: ModuleFieldRow["type"]; required: number; options: string | null }> {
+function normalizeFields(
+  input: FieldInput[]
+): Array<{ key: string; label: string; type: ModuleFieldRow["type"]; required: number; options: string | null }> {
   const seen = new Set<string>();
   const out: Array<{ key: string; label: string; type: ModuleFieldRow["type"]; required: number; options: string | null }> = [];
   for (const f of input) {
@@ -114,63 +129,74 @@ function normalizeFields(input: FieldInput[]): Array<{ key: string; label: strin
   return out;
 }
 
-export function createModule(
+export async function createModule(
   tenantId: number,
   input: { name: string; singular?: string; description?: string; fields: FieldInput[] }
-): number {
-  const db = getDb();
+): Promise<number> {
   const fields = normalizeFields(input.fields);
   if (!input.name.trim()) throw new Error("Module name is required");
   if (fields.length === 0) throw new Error("Add at least one field");
-  const work = db.transaction(() => {
-    const info = db
-      .prepare(`INSERT INTO modules (tenant_id, name, singular, description, created_at) VALUES (?, ?, ?, ?, ?)`)
-      .run(tenantId, input.name.trim(), (input.singular || "").trim() || null, (input.description || "").trim() || null, new Date().toISOString());
-    const moduleId = Number(info.lastInsertRowid);
-    const ins = db.prepare(
-      `INSERT INTO module_fields (module_id, key, label, type, required, options, sort) VALUES (?, ?, ?, ?, ?, ?, ?)`
+  return withTx(async (tx) => {
+    const info = await tx.query<{ id: number }>(
+      `INSERT INTO modules (tenant_id, name, singular, description, created_at)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id`,
+      [
+        tenantId,
+        input.name.trim(),
+        (input.singular || "").trim() || null,
+        (input.description || "").trim() || null,
+        new Date().toISOString(),
+      ]
     );
-    fields.forEach((f, i) => ins.run(moduleId, f.key, f.label, f.type, f.required, f.options, i));
+    const moduleId = Number(info.rows[0]!.id);
+    for (let i = 0; i < fields.length; i += 1) {
+      const f = fields[i]!;
+      await tx.query(
+        `INSERT INTO module_fields (module_id, key, label, type, required, options, sort)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [moduleId, f.key, f.label, f.type, f.required, f.options, i]
+      );
+    }
     return moduleId;
   });
-  return work();
 }
 
-export function updateModule(
+export async function updateModule(
   tenantId: number,
   moduleId: number,
   input: { name: string; singular?: string; description?: string; fields: FieldInput[] }
-): void {
-  const db = getDb();
-  const module = getModuleRow(tenantId, moduleId);
-  if (!module) throw new Error("Module not found");
+): Promise<void> {
+  const moduleRow = await getModuleRow(tenantId, moduleId);
+  if (!moduleRow) throw new Error("Module not found");
   const fields = normalizeFields(input.fields);
   if (!input.name.trim()) throw new Error("Module name is required");
   if (fields.length === 0) throw new Error("Add at least one field");
-  const work = db.transaction(() => {
-    db.prepare(`UPDATE modules SET name = ?, singular = ?, description = ? WHERE id = ? AND tenant_id = ?`).run(
+  await withTx(async (tx) => {
+    await tx.query(`UPDATE modules SET name = $1, singular = $2, description = $3 WHERE id = $4 AND tenant_id = $5`, [
       input.name.trim(),
       (input.singular || "").trim() || null,
       (input.description || "").trim() || null,
       moduleId,
-      tenantId
-    );
-    db.prepare(`DELETE FROM module_fields WHERE module_id = ?`).run(moduleId);
-    const ins = db.prepare(
-      `INSERT INTO module_fields (module_id, key, label, type, required, options, sort) VALUES (?, ?, ?, ?, ?, ?, ?)`
-    );
-    fields.forEach((f, i) => ins.run(moduleId, f.key, f.label, f.type, f.required, f.options, i));
+      tenantId,
+    ]);
+    await tx.query(`DELETE FROM module_fields WHERE module_id = $1`, [moduleId]);
+    for (let i = 0; i < fields.length; i += 1) {
+      const f = fields[i]!;
+      await tx.query(
+        `INSERT INTO module_fields (module_id, key, label, type, required, options, sort)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [moduleId, f.key, f.label, f.type, f.required, f.options, i]
+      );
+    }
   });
-  work();
 }
 
-export function deleteModule(tenantId: number, moduleId: number): void {
-  getDb().prepare(`DELETE FROM modules WHERE id = ? AND tenant_id = ?`).run(moduleId, tenantId);
+export async function deleteModule(tenantId: number, moduleId: number): Promise<void> {
+  await query(`DELETE FROM modules WHERE id = $1 AND tenant_id = $2`, [moduleId, tenantId]);
 }
 
-// Fields that exist on the module at this moment, used to keep record data tidy.
-function cleanRecordData(moduleId: number, data: Record<string, unknown>): Record<string, string> {
-  const fields = getModuleFields(moduleId);
+function cleanRecordData(fields: ModuleFieldRow[], data: Record<string, unknown>): Record<string, string> {
   const out: Record<string, string> = {};
   for (const f of fields) {
     const raw = data[f.key];
@@ -183,42 +209,55 @@ function cleanRecordData(moduleId: number, data: Record<string, unknown>): Recor
   return out;
 }
 
-export function createRecord(tenantId: number, moduleId: number, data: Record<string, unknown>): number {
-  const module = getModuleRow(tenantId, moduleId);
-  if (!module) throw new Error("Module not found");
-  const fields = getModuleFields(moduleId);
+export async function createRecord(
+  tenantId: number,
+  moduleId: number,
+  data: Record<string, unknown>
+): Promise<number> {
+  const moduleRow = await getModuleRow(tenantId, moduleId);
+  if (!moduleRow) throw new Error("Module not found");
+  const fields = await getModuleFields(moduleId);
   for (const f of fields) {
-    if (f.required && !String(data[f.key] ?? "").trim() && !(f.type === "checkbox")) {
+    if (f.required && !String(data[f.key] ?? "").trim() && f.type !== "checkbox") {
       throw new Error(`${f.label} is required`);
     }
   }
   const now = new Date().toISOString();
-  const info = getDb()
-    .prepare(`INSERT INTO module_records (tenant_id, module_id, data, created_at, updated_at) VALUES (?, ?, ?, ?, ?)`)
-    .run(tenantId, moduleId, JSON.stringify(cleanRecordData(moduleId, data)), now, now);
-  return Number(info.lastInsertRowid);
+  const row = await queryOne<{ id: number }>(
+    `INSERT INTO module_records (tenant_id, module_id, data, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id`,
+    [tenantId, moduleId, JSON.stringify(cleanRecordData(fields, data)), now, now]
+  );
+  return Number(row!.id);
 }
 
-export function updateRecord(tenantId: number, recordId: number, data: Record<string, unknown>): void {
-  const db = getDb();
-  const rec = db.prepare(`SELECT * FROM module_records WHERE id = ? AND tenant_id = ?`).get(recordId, tenantId) as ModuleRecordRow | undefined;
+export async function updateRecord(
+  tenantId: number,
+  recordId: number,
+  data: Record<string, unknown>
+): Promise<void> {
+  const rec = await queryOne<ModuleRecordRow>(`SELECT * FROM module_records WHERE id = $1 AND tenant_id = $2`, [
+    recordId,
+    tenantId,
+  ]);
   if (!rec) throw new Error("Record not found");
-  const fields = getModuleFields(rec.module_id);
+  const fields = await getModuleFields(rec.module_id);
   for (const f of fields) {
     if (f.required && f.type !== "checkbox" && !String(data[f.key] ?? "").trim()) {
       throw new Error(`${f.label} is required`);
     }
   }
-  db.prepare(`UPDATE module_records SET data = ?, updated_at = ? WHERE id = ? AND tenant_id = ?`).run(
-    JSON.stringify(cleanRecordData(rec.module_id, data)),
+  await query(`UPDATE module_records SET data = $1, updated_at = $2 WHERE id = $3 AND tenant_id = $4`, [
+    JSON.stringify(cleanRecordData(fields, data)),
     new Date().toISOString(),
     recordId,
-    tenantId
-  );
+    tenantId,
+  ]);
 }
 
-export function deleteRecord(tenantId: number, recordId: number): void {
-  getDb().prepare(`DELETE FROM module_records WHERE id = ? AND tenant_id = ?`).run(recordId, tenantId);
+export async function deleteRecord(tenantId: number, recordId: number): Promise<void> {
+  await query(`DELETE FROM module_records WHERE id = $1 AND tenant_id = $2`, [recordId, tenantId]);
 }
 
 export function recordTitle(fields: ModuleFieldRow[], data: Record<string, string>): string {

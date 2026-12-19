@@ -13,7 +13,7 @@ export default async function OnboardingPage({
   searchParams: Promise<{ template?: string }>;
 }) {
   const user = await requireUser();
-  if (getTenantForUser(user.id)) redirect("/dashboard");
+  if (await getTenantForUser(user.id)) redirect("/dashboard");
   const { template } = await searchParams;
 
   return (
