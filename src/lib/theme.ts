@@ -73,7 +73,7 @@ export function themeStyle(theme: Theme): CSSProperties {
     "--s-on-ink-line-strong": rgba(bg, 0.32),
     "--s-on-ink-divider": rgba(bg, 0.12),
     "--s-on-dark-line": rgba(bg, 0.4),
-    "--s-hero-scrim": `linear-gradient(100deg, ${rgba(ink, 0.92)} 18%, ${rgba(ink, 0.62)} 55%, ${rgba(ink, 0.26)} 100%)`,
+    "--s-hero-scrim": `linear-gradient(to top, ${rgba(ink, 0.92)} 0%, ${rgba(ink, 0.78)} 45%, ${rgba(ink, 0.35)} 100%), linear-gradient(100deg, ${rgba(ink, 0.9)} 20%, ${rgba(ink, 0.7)} 60%, ${rgba(ink, 0.4)} 100%)`,
     "--s-radius": RADII[theme.radius]?.value ?? "12px",
     "--s-font-heading": FONTS[theme.headingFont]?.stack ?? FONTS.fraunces.stack,
     "--s-font-body": FONTS[theme.bodyFont]?.stack ?? FONTS.dm.stack,

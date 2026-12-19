@@ -1,4 +1,5 @@
 import { ensureContrast, rotateHue } from "./color";
+import { STOCK_PHOTO_COUNTS } from "./stockPhotos";
 import { SECTION_DEFS } from "./sections";
 import type { CategoryDef, Section, SectionType, SectionVariant, TemplateDef, Theme } from "./types";
 
@@ -104,22 +105,37 @@ function sec(type: SectionType, props: Record<string, any> = {}, variant: Sectio
   };
 }
 
-function photoAt(cat: CatalogCategory, index: number): string {
-  const list = cat.photos && cat.photos.length > 0 ? cat.photos : [cat.image];
-  const i = ((index % list.length) + list.length) % list.length;
-  return list[i];
+interface PhotoPlan {
+  hero: string;
+  gallery: string[];
+  split: string;
+  about: string;
+  offerings: string;
 }
 
+function photoPlan(cat: CatalogCategory, index: number, catIndex: number): PhotoPlan {
+  const list = cat.photos && cat.photos.length > 0 ? cat.photos : [cat.image];
+  const n = list.length;
+  const base = catIndex * 3 + index;
+  const at = (off: number) => list[(((base + off) % n) + n) % n];
+  return { hero: at(0), gallery: [at(1), at(4), at(7)], split: at(2), about: at(5), offerings: at(8) };
+}
+
+const STYLE_HUES = [0, 42, -36, 24, 78, 132, -68, 168, 104, -108];
+
 function categoryTheme(base: Theme, catIndex: number, styleIndex: number): Theme {
-  const shift = ((catIndex * 13) % 60) - 30;
-  const accentShift = (((catIndex * 17 + styleIndex * 7) % 50) - 25) * 0.6;
+  const styleHue = STYLE_HUES[styleIndex % STYLE_HUES.length];
+  const shift = ((catIndex * 13) % 60) - 30 + styleHue;
+  const accentShift =
+    (((catIndex * 17 + styleIndex * 7) % 50) - 25) * 0.8 + STYLE_HUES[(styleIndex + 3) % STYLE_HUES.length] * 0.55;
   const primary = rotateHue(base.primary, shift);
+  const surface = base.dark ? rotateHue(base.surface, shift * 0.22) : rotateHue(base.surface, shift * 0.5);
   return {
     ...base,
     primary,
     primaryInk: ensureContrast(base.primaryInk, [primary], 4.5),
     accent: rotateHue(base.accent, accentShift),
-    surface: base.dark ? base.surface : rotateHue(base.surface, shift * 0.35),
+    surface,
   };
 }
 
@@ -228,7 +244,7 @@ function teamMembers(cat: CatalogCategory, catIndex: number, styleIndex: number)
   }));
 }
 
-function galleryImages(cat: CatalogCategory, catIndex: number) {
+function galleryImages(cat: CatalogCategory, plan: PhotoPlan, offset: number) {
   const captions = [
     `Welcome to ${cat.brand}`,
     "Behind the scenes",
@@ -236,14 +252,18 @@ function galleryImages(cat: CatalogCategory, catIndex: number) {
     `${cat.label} in action`,
     "Inside our workspace",
     "A closer look",
+    "Ready when you are",
+    "Details that matter",
   ];
-  return [0, 1, 2].map((i) => ({
-    url: photoAt(cat, catIndex + i),
-    caption: captions[(catIndex + i) % captions.length],
+  return plan.gallery.map((url, i) => ({
+    url,
+    caption: captions[(offset + i) % captions.length],
   }));
 }
 
-function heroSection(cat: CatalogCategory, layout: "split" | "centered" | "overlay", page: "home" | "offerings" | "about", catIndex: number, styleIndex: number): Section {
+type HeroLayout = "split" | "centered" | "overlay" | "banner" | "frame";
+
+function heroSection(cat: CatalogCategory, layout: HeroLayout, page: "home" | "offerings" | "about", plan: PhotoPlan): Section {
   if (page === "home") {
     return sec("hero", {
       layout,
@@ -254,7 +274,7 @@ function heroSection(cat: CatalogCategory, layout: "split" | "centered" | "overl
       primaryHref: "contact",
       secondaryLabel: `Explore ${cat.pageTitle.toLowerCase()}`,
       secondaryHref: cat.pageSlug,
-      image: photoAt(cat, catIndex + styleIndex),
+      image: plan.hero,
     });
   }
   if (page === "offerings") {
@@ -267,7 +287,7 @@ function heroSection(cat: CatalogCategory, layout: "split" | "centered" | "overl
       primaryHref: "contact",
       secondaryLabel: "",
       secondaryHref: "",
-      image: photoAt(cat, catIndex + styleIndex + 1),
+      image: plan.offerings,
     });
   }
   return sec("hero", {
@@ -283,16 +303,18 @@ function heroSection(cat: CatalogCategory, layout: "split" | "centered" | "overl
   });
 }
 
-function homeSections(cat: CatalogCategory, style: StylePreset, index: number, catIndex: number): Section[] {
-  const layoutId = (style.layout + catIndex * 3) % 10;
-  const layoutHero: "split" | "centered" | "overlay" =
-    layoutId % 3 === 0 ? "split" : layoutId % 3 === 1 ? "centered" : "overlay";
-  const features = () =>
+const HERO_LAYOUTS: HeroLayout[] = ["split", "centered", "overlay", "banner", "frame"];
+
+function homeSections(cat: CatalogCategory, style: StylePreset, index: number, catIndex: number, plan: PhotoPlan): Section[] {
+  const layoutId = (style.layout + catIndex * 3) % 16;
+  const layoutHero = HERO_LAYOUTS[(layoutId + catIndex) % HERO_LAYOUTS.length];
+  const features = (look: "cards" | "rows" | "numbered" = "cards") =>
     sec("features", {
       eyebrow: cat.pageTitle,
       title: `What ${cat.brand} does best`,
       subtitle: cat.pageIntro,
       columns: (index + catIndex) % 4 === 0 ? "2" : (index + catIndex) % 4 === 1 ? "4" : "3",
+      look,
       items: serviceItems(cat),
     });
   const split = (variant: SectionVariant = "default", flip = false) =>
@@ -301,46 +323,51 @@ function homeSections(cat: CatalogCategory, style: StylePreset, index: number, c
       title: `The ${cat.brand} difference`,
       body: cat.about,
       bullets: cat.bullets.join("\n"),
-      image: photoAt(cat, catIndex + index + 1),
+      image: plan.split,
       flip,
       ctaLabel: `See our ${cat.pageTitle.toLowerCase()}`,
       ctaHref: cat.pageSlug,
     }, variant);
-  const stats = (variant: SectionVariant = "brand") => sec("stats", { items: statsItems(cat) }, variant);
-  const testimonials = () =>
+  const stats = (variant: SectionVariant = "brand", look: "band" | "cards" = "band") =>
+    sec("stats", { items: statsItems(cat), look }, variant);
+  const testimonials = (look: "cards" | "editorial" = "cards") =>
     sec("testimonials", {
       eyebrow: "Kind words",
       title: "What customers say",
+      look,
       items: testimonialItems(cat, index + catIndex),
     });
   const cta = (variant: SectionVariant = "ink") =>
     sec("cta", { title: cat.cta[0], text: cat.cta[1], buttonLabel: cat.cta[2], buttonHref: "contact" }, variant);
-  const list = (variant: SectionVariant = "default") =>
+  const list = (variant: SectionVariant = "default", look: "rows" | "cards" = "rows") =>
     sec("list", {
       eyebrow: "Popular picks",
       title: "At a glance",
       subtitle: cat.pageIntro,
+      look,
       items: listItems(cat),
     }, variant);
-  const gallery = () =>
+  const gallery = (look: "grid" | "mosaic" | "strip" = "grid") =>
     sec("gallery", {
       eyebrow: "Gallery",
       title: "A look around",
       subtitle: "A glimpse of our place, people and work.",
-      images: galleryImages(cat, catIndex),
+      look,
+      images: galleryImages(cat, plan, catIndex + index * 2),
     });
-  const team = (variant: SectionVariant = "default") =>
+  const team = (variant: SectionVariant = "default", look: "list" | "cards" = "list") =>
     sec("team", {
       eyebrow: "Our team",
       title: "The people behind the work",
       subtitle: "",
+      look,
       members: teamMembers(cat, catIndex, index),
     }, variant);
   const rich = (variant: SectionVariant = "surface") =>
     sec("rich", {
       eyebrow: "Good to know",
       title: `Why customers trust ${cat.brand}`,
-      align: "center",
+      align: (index + catIndex) % 2 === 0 ? "center" : "left",
       body: `${cat.about} ${cat.bullets.join(". ")}.`,
     }, variant);
   const modules = () =>
@@ -351,48 +378,63 @@ function homeSections(cat: CatalogCategory, style: StylePreset, index: number, c
       moduleId: "",
       limit: "6",
     }, "surface");
+  const faq = () => sec("faq", { eyebrow: "FAQ", title: "Questions, answered", items: faqItems(cat) });
 
-  const hero = heroSection(cat, layoutHero, "home", catIndex, index);
+  const hero = heroSection(cat, layoutHero, "home", plan);
 
   switch (layoutId) {
     case 0:
-      return [hero, stats("brand"), features(), split("default", false), testimonials(), cta("ink")];
+      return [hero, stats("brand"), features("numbered"), split("default", false), testimonials(), cta("ink")];
     case 1:
-      return [hero, features(), split("surface", true), stats("brand"), gallery(), cta("default")];
+      return [hero, features("rows"), split("surface", true), stats("brand", "cards"), gallery("mosaic"), cta("default")];
     case 2:
-      return [hero, stats("default"), features(), list("surface"), split("default", false), testimonials(), cta("brand")];
+      return [hero, stats("default"), features(), list("surface", "cards"), split("default", false), testimonials("editorial"), cta("brand")];
     case 3:
-      return [hero, split("surface", true), stats("brand"), features(), team(), cta("ink")];
+      return [hero, split("surface", true), stats("brand"), features("numbered"), team("default", "cards"), cta("ink")];
     case 4:
-      return [hero, stats("default"), features(), modules(), split("default", false), cta("brand")];
+      return [hero, stats("default", "cards"), features(), modules(), split("default", false), cta("brand")];
     case 5:
-      return [hero, features(), split("default", true), stats("brand"), rich("surface"), testimonials(), cta("ink")];
+      return [hero, features("rows"), split("default", true), stats("brand"), rich("surface"), testimonials(), cta("ink")];
     case 6:
-      return [hero, stats("brand"), features(), gallery(), split("surface", true), testimonials(), cta("default")];
+      return [hero, stats("brand"), features(), gallery("strip"), split("surface", true), testimonials("editorial"), cta("default")];
     case 7:
-      return [hero, split("default", false), features(), list("surface"), stats("brand"), cta("ink")];
+      return [hero, split("default", false), features("numbered"), list("surface", "cards"), stats("brand", "cards"), cta("ink")];
     case 8:
-      return [hero, stats("default"), features(), team("surface"), split("default", true), sec("faq", { eyebrow: "FAQ", title: "Questions, answered", items: faqItems(cat) }), cta("brand")];
+      return [hero, stats("default"), features(), team("surface", "cards"), split("default", true), faq(), cta("brand")];
+    case 9:
+      return [hero, stats("brand"), features("rows"), split("surface", true), modules(), testimonials(), cta("ink")];
+    case 10:
+      return [hero, features("numbered"), stats("brand", "cards"), gallery("mosaic"), split("default", true), testimonials(), cta("brand")];
+    case 11:
+      return [hero, split("surface", false), features(), stats("default"), list("default", "cards"), team("default", "cards"), cta("ink")];
+    case 12:
+      return [hero, stats("brand"), features("rows"), faq(), split("surface", true), testimonials("editorial"), cta("default")];
+    case 13:
+      return [hero, gallery("strip"), features(), stats("brand", "cards"), split("default", false), testimonials(), cta("brand")];
+    case 14:
+      return [hero, split("default", true), stats("brand"), features("numbered"), gallery("mosaic"), testimonials(), cta("ink")];
     default:
-      return [hero, stats("brand"), features(), split("surface", true), modules(), testimonials(), cta("ink")];
+      return [hero, stats("default", "cards"), features(), split("surface", true), team("surface", "cards"), testimonials("editorial"), cta("ink")];
   }
 }
 
-function offeringsSections(cat: CatalogCategory, index: number, catIndex: number): Section[] {
+function offeringsSections(cat: CatalogCategory, index: number, catIndex: number, plan: PhotoPlan): Section[] {
   const columns = (index + catIndex) % 3 === 0 ? "2" : (index + catIndex) % 3 === 1 ? "4" : "3";
   return [
-    heroSection(cat, "centered", "offerings", catIndex, index),
+    heroSection(cat, "centered", "offerings", plan),
     sec("features", {
       eyebrow: "Our specialities",
       title: `${cat.pageTitle}, explained`,
       subtitle: cat.pageIntro,
       columns,
+      look: (["cards", "rows", "numbered"] as const)[(index + catIndex) % 3],
       items: serviceItems(cat),
     }),
     sec("list", {
       eyebrow: "Prices & packages",
       title: "What to expect",
       subtitle: cat.tagline,
+      look: (index + catIndex) % 2 === 0 ? "rows" : "cards",
       items: listItems(cat),
     }, (index + catIndex) % 2 === 0 ? "surface" : "default"),
     sec("modules", {
@@ -416,13 +458,14 @@ function offeringsSections(cat: CatalogCategory, index: number, catIndex: number
   ];
 }
 
-function aboutSections(cat: CatalogCategory, index: number, catIndex: number): Section[] {
+function aboutSections(cat: CatalogCategory, index: number, catIndex: number, plan: PhotoPlan): Section[] {
   const extra =
     (index + catIndex) % 3 === 0
       ? sec("team", {
           eyebrow: "Our team",
           title: "The people behind the work",
           subtitle: "",
+          look: "cards",
           members: teamMembers(cat, catIndex, index),
         })
       : (index + catIndex) % 3 === 1
@@ -430,7 +473,8 @@ function aboutSections(cat: CatalogCategory, index: number, catIndex: number): S
             eyebrow: "Gallery",
             title: "A look around",
             subtitle: "A glimpse of our place, people and work.",
-            images: galleryImages(cat, catIndex),
+            look: "mosaic",
+            images: galleryImages(cat, plan, catIndex + index * 2),
           })
         : sec("rich", {
             eyebrow: "Good to know",
@@ -439,18 +483,18 @@ function aboutSections(cat: CatalogCategory, index: number, catIndex: number): S
             body: `${cat.about} ${cat.bullets.join(". ")}.`,
           }, "surface");
   return [
-    heroSection(cat, "centered", "about", catIndex, index),
+    heroSection(cat, "centered", "about", plan),
     sec("split", {
       eyebrow: "Our story",
       title: `Meet ${cat.brand}`,
       body: cat.about,
       bullets: cat.bullets.join("\n"),
-      image: photoAt(cat, catIndex + index + 2),
+      image: plan.about,
       flip: (index + catIndex) % 2 === 0,
       ctaLabel: cat.cta[2],
       ctaHref: "contact",
     }),
-    sec("stats", { items: statsItems(cat) }, "surface"),
+    sec("stats", { items: statsItems(cat), look: "cards" }, "surface"),
     extra,
     sec("cta", {
       title: cat.cta[0],
@@ -462,6 +506,7 @@ function aboutSections(cat: CatalogCategory, index: number, catIndex: number): S
 }
 
 function buildTemplate(cat: CatalogCategory, style: StylePreset, index: number, catIndex: number): TemplateDef {
+  const plan = photoPlan(cat, index, catIndex);
   return {
     id: `${cat.id}-${style.key}`,
     category: cat.id,
@@ -469,12 +514,12 @@ function buildTemplate(cat: CatalogCategory, style: StylePreset, index: number, 
     name: `${cat.brand} ${style.suffix}`,
     tagline: cat.tagline,
     description: `A complete ${cat.label.toLowerCase()} site — ${cat.blurb.toLowerCase()}. ${style.blurb}`,
-    featuredImage: photoAt(cat, catIndex + index),
+    featuredImage: plan.hero,
     theme: categoryTheme(style.theme, catIndex, index),
     pages: [
-      { title: "Home", slug: "home", isHome: true, sections: homeSections(cat, style, index, catIndex) },
-      { title: cat.pageTitle, slug: cat.pageSlug, sections: offeringsSections(cat, index, catIndex) },
-      { title: "About", slug: "about", sections: aboutSections(cat, index, catIndex) },
+      { title: "Home", slug: "home", isHome: true, sections: homeSections(cat, style, index, catIndex, plan) },
+      { title: cat.pageTitle, slug: cat.pageSlug, sections: offeringsSections(cat, index, catIndex, plan) },
+      { title: "About", slug: "about", sections: aboutSections(cat, index, catIndex, plan) },
       contactPageFor(cat),
     ],
   };
@@ -1802,7 +1847,8 @@ const CATALOG_GROUP_C: CatalogCategory[] = [
 CATALOG_ENTRIES.push(...CATALOG_GROUP_A, ...CATALOG_GROUP_B, ...CATALOG_GROUP_C);
 
 for (const cat of CATALOG_ENTRIES) {
-  cat.photos = [1, 2, 3].map((n) => `/stock/${cat.id}-${n}.jpg`);
+  const count = Math.min(10, Math.max(3, STOCK_PHOTO_COUNTS[cat.id] ?? 3));
+  cat.photos = Array.from({ length: count }, (_, n) => `/stock/${cat.id}-${n + 1}.jpg`);
   cat.image = cat.photos[0];
 }
 

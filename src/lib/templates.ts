@@ -212,7 +212,7 @@ function hospitalTemplates(): TemplateDef[] {
     name: "MediCore Hospital",
     tagline: "Advanced medicine, delivered with empathy",
     description: "A confident, specialist-led design for multi-speciality hospitals and tertiary care centres.",
-    featuredImage: "/stock/hospital-hero.jpg",
+    featuredImage: "/stock/hospital-team.jpg",
     theme: theme({ primary: "#17356f", primaryInk: "#ffffff", accent: "#2f9bd6", background: "#f5f7fb", surface: "#ffffff", ink: "#0e1b36", muted: "#58657e", headingFont: "playfair", bodyFont: "manrope", radius: "sm" }),
     pages: [
       {
@@ -1148,7 +1148,7 @@ function realEstateTemplates(): TemplateDef[] {
     name: "Skyline Estates",
     tagline: "Addresses that speak for themselves",
     description: "A dark, luxurious template for high-end developers and premium property consultancies.",
-    featuredImage: "/stock/estate-hero.jpg",
+    featuredImage: "/stock/estate-interior.jpg",
     theme: theme({ primary: "#dcb35c", primaryInk: "#1a1608", accent: "#dcb35c", background: "#15171b", surface: "#1e2127", ink: "#f3f4f6", muted: "#a1a7b3", headingFont: "manrope", bodyFont: "manrope", radius: "sm", dark: true }),
     pages: [
       {
@@ -1445,7 +1445,7 @@ function autoTemplates(): TemplateDef[] {
     name: "AutoPrime Motors",
     tagline: "Good cars. Honest prices.",
     description: "A bright, friendly template for family-run dealerships and certified pre-owned car sellers.",
-    featuredImage: "/stock/auto-hero.jpg",
+    featuredImage: "/stock/auto-interior.jpg",
     theme: theme({ primary: "#1d4ed8", primaryInk: "#ffffff", accent: "#f59e0b", background: "#ffffff", surface: "#f1f5f9", ink: "#0f172a", muted: "#64748b", headingFont: "manrope", bodyFont: "manrope", radius: "md" }),
     pages: [
       {

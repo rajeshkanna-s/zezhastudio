@@ -143,7 +143,7 @@ function Hero({ p, ctx }: { p: Record<string, any>; ctx: RenderContext & { linkB
 
   if (layout === "overlay") {
     return (
-      <section className="relative isolate overflow-hidden">
+      <section className="relative isolate overflow-hidden" style={{ background: "var(--s-ink)" }}>
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" />
@@ -227,6 +227,96 @@ function Hero({ p, ctx }: { p: Record<string, any>; ctx: RenderContext & { linkB
     );
   }
 
+  if (layout === "banner") {
+    return (
+      <section className="pb-4 pt-6">
+        <Shell>
+          <div className="relative">
+            {image ? (
+              <div className="overflow-hidden" style={{ borderRadius: "calc(var(--s-radius) * 1.4)" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={image} alt={title} className="h-[280px] w-full object-cover sm:h-[440px]" />
+              </div>
+            ) : null}
+            <div
+              className="relative mx-2 -mt-20 p-6 sm:mx-10 sm:-mt-28 sm:p-10"
+              style={{
+                background: "var(--card-bg)",
+                border: "1px solid var(--line)",
+                borderRadius: "calc(var(--s-radius) * 1.2)",
+                maxWidth: 760,
+                boxShadow: "0 24px 48px -28px rgba(0,0,0,0.35)",
+              }}
+            >
+              <Eyebrow>{eyebrow}</Eyebrow>
+              <h1 style={{ fontFamily: "var(--s-font-heading)", fontSize: "clamp(2.1rem, 4.4vw, 3.6rem)", lineHeight: 1.04, fontWeight: 600, letterSpacing: "-0.02em" }}>
+                {title}
+              </h1>
+              {subtitle && (
+                <p className="mt-5 max-w-xl text-base leading-relaxed" style={{ color: "var(--fg-muted)" }}>
+                  {subtitle}
+                </p>
+              )}
+              {(primaryLabel || secondaryLabel) && (
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <Btn href={resolveHref(str(p.primaryHref), ctx.linkBase)} variant="primary" mode={ctx.mode}>{primaryLabel}</Btn>
+                  {secondaryLabel ? (
+                    <Btn href={resolveHref(str(p.secondaryHref), ctx.linkBase)} variant="outline" mode={ctx.mode}>{secondaryLabel}</Btn>
+                  ) : null}
+                </div>
+              )}
+            </div>
+          </div>
+        </Shell>
+      </section>
+    );
+  }
+
+  if (layout === "frame") {
+    return (
+      <section className="pb-6 pt-8 sm:pb-10 sm:pt-14">
+        <Shell>
+          <div className="grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+            <div
+              className="flex flex-col justify-between gap-8 p-7 sm:p-10"
+              style={{
+                background: "var(--tint-bg)",
+                border: "1px solid var(--tint-border)",
+                borderRadius: "calc(var(--s-radius) * 1.3)",
+              }}
+            >
+              <div>
+                <Eyebrow>{eyebrow}</Eyebrow>
+                <h1 style={{ fontFamily: "var(--s-font-heading)", fontSize: "clamp(2.2rem, 4.6vw, 3.8rem)", lineHeight: 1.03, fontWeight: 600, letterSpacing: "-0.02em" }}>
+                  {title}
+                </h1>
+                {subtitle && (
+                  <p className="mt-5 text-base leading-relaxed" style={{ color: "var(--fg-muted)" }}>
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+              {(primaryLabel || secondaryLabel) && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <Btn href={resolveHref(str(p.primaryHref), ctx.linkBase)} variant="primary" mode={ctx.mode}>{primaryLabel}</Btn>
+                  {secondaryLabel ? (
+                    <Btn href={resolveHref(str(p.secondaryHref), ctx.linkBase)} variant="outline" mode={ctx.mode}>{secondaryLabel}</Btn>
+                  ) : null}
+                </div>
+              )}
+            </div>
+            {image && (
+              <div className="overflow-hidden" style={{ borderRadius: "calc(var(--s-radius) * 1.3)" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={image} alt={title} className="h-full min-h-[280px] w-full object-cover lg:min-h-[420px]" />
+              </div>
+            )}
+          </div>
+        </Shell>
+      </section>
+    );
+  }
+
   return (
     <section className="pb-6 pt-10 sm:pb-10 sm:pt-16">
       <Shell>
@@ -285,7 +375,51 @@ function SectionHead({ p, center = false }: { p: Record<string, any>; center?: b
 
 function Features({ p }: { p: Record<string, any> }) {
   const items = arr<any>(p.items);
+  const look = str(p.look) || "cards";
   const cols = GRID_COLS[str(p.columns)] ?? GRID_COLS["3"];
+  if (look === "rows") {
+    return (
+      <Shell>
+        <SectionHead p={p} />
+        <div className="mx-auto max-w-4xl divide-y" style={{ borderColor: "var(--line)" }}>
+          {items.map((it, i) => (
+            <div key={i} className="flex items-start gap-5 py-6" style={{ borderColor: "var(--line)" }}>
+              <div className="inline-flex h-11 w-11 shrink-0 items-center justify-center" style={{ borderRadius: "calc(var(--s-radius) * 0.7)", background: "var(--tag-bg)", color: "var(--tag-fg)" }}>
+                <Icon name={str(it.icon)} />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                  <h3 className="text-lg font-semibold" style={{ fontFamily: "var(--s-font-heading)", lineHeight: 1.25 }}>{str(it.title)}</h3>
+                  <span className="text-xs font-semibold tabular-nums tracking-[0.14em]" style={{ color: "var(--accent-text)" }}>{String(i + 1).padStart(2, "0")}</span>
+                </div>
+                {str(it.text) && <p className="mt-1.5 text-sm leading-relaxed" style={{ color: "var(--fg-muted)" }}>{str(it.text)}</p>}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
+  if (look === "numbered") {
+    return (
+      <Shell>
+        <SectionHead p={p} />
+        <div className="grid gap-x-10 gap-y-9 sm:grid-cols-2">
+          {items.map((it, i) => (
+            <div key={i} className="border-t pt-5" style={{ borderColor: "var(--line-strong)" }}>
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-semibold tabular-nums" style={{ color: "var(--accent-text)" }}>{String(i + 1).padStart(2, "0")}</span>
+                <span className="h-px w-7" style={{ background: "var(--line-strong)" }} />
+                <Icon name={str(it.icon)} size={18} />
+              </div>
+              <h3 className="mt-4 text-xl font-semibold" style={{ fontFamily: "var(--s-font-heading)", lineHeight: 1.2 }}>{str(it.title)}</h3>
+              {str(it.text) && <p className="mt-2 text-sm leading-relaxed" style={{ color: "var(--fg-muted)" }}>{str(it.text)}</p>}
+            </div>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
   return (
     <Shell>
       <SectionHead p={p} />
@@ -348,12 +482,17 @@ function Split({ p, ctx }: { p: Record<string, any>; ctx: RenderContext & { link
 
 function Stats({ p }: { p: Record<string, any> }) {
   const items = arr<any>(p.items);
+  const cards = str(p.look) === "cards";
   return (
     <Shell>
-      <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+      <div className={cards ? "grid grid-cols-2 gap-4 lg:grid-cols-4" : "grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4"}>
         {items.map((it, i) => (
-          <div key={i} className="text-center lg:text-left">
-            <p style={{ fontFamily: "var(--s-font-heading)", fontSize: "clamp(2rem, 3.6vw, 3rem)", lineHeight: 1, fontWeight: 600, letterSpacing: "-0.02em" }}>
+          <div
+            key={i}
+            className={cards ? "p-6" : "text-center lg:text-left"}
+            style={cards ? { background: "var(--card-bg)", borderRadius: "var(--s-radius)", border: "1px solid var(--line)" } : undefined}
+          >
+            <p className="tabular-nums" style={{ fontFamily: "var(--s-font-heading)", fontSize: "clamp(2rem, 3.6vw, 3rem)", lineHeight: 1, fontWeight: 600, letterSpacing: "-0.02em", color: cards ? "var(--accent-text)" : undefined }}>
               {str(it.value)}
             </p>
             <p className="mt-2 text-xs font-semibold uppercase tracking-[0.14em]" style={{ color: "var(--fg-muted)" }}>{str(it.label)}</p>
@@ -366,6 +505,55 @@ function Stats({ p }: { p: Record<string, any> }) {
 
 function Gallery({ p }: { p: Record<string, any> }) {
   const images = arr<any>(p.images).filter((im) => str(im.url));
+  const look = str(p.look) || "grid";
+  if (look === "mosaic") {
+    return (
+      <Shell>
+        <SectionHead p={p} />
+        <div className="grid auto-rows-[170px] grid-cols-2 gap-4 sm:auto-rows-[220px] md:grid-cols-4">
+          {images.map((im, i) => {
+            const span = i === 0 ? "col-span-2 row-span-2" : images.length === 3 ? "col-span-2" : "col-span-1";
+            return (
+              <figure key={i} className="relative overflow-hidden" style={{ borderRadius: "calc(var(--s-radius) * 1.1)" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={str(im.url)} alt={str(im.caption) || "Gallery photo"} className="h-full w-full object-cover" />
+                {str(im.caption) && (
+                  <figcaption
+                    className="absolute inset-x-0 bottom-0 px-4 pb-3 pt-10 text-xs font-semibold uppercase tracking-[0.12em]"
+                    style={{ background: "linear-gradient(to top, rgba(0,0,0,0.72), transparent)", color: "#fff" }}
+                  >
+                    {str(im.caption)}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          })}
+        </div>
+      </Shell>
+    );
+  }
+  if (look === "strip") {
+    return (
+      <Shell>
+        <SectionHead p={p} />
+        <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-3 sm:mx-0 sm:px-0">
+          {images.map((im, i) => (
+            <figure key={i} className="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[38%]">
+              <div className="overflow-hidden" style={{ borderRadius: "calc(var(--s-radius) * 1.1)" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={str(im.url)} alt={str(im.caption) || "Gallery photo"} className="aspect-[4/3] w-full object-cover" />
+              </div>
+              {str(im.caption) && (
+                <figcaption className="mt-2.5 text-xs font-medium uppercase tracking-[0.12em]" style={{ color: "var(--fg-muted)" }}>
+                  {str(im.caption)}
+                </figcaption>
+              )}
+            </figure>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
   return (
     <Shell>
       <SectionHead p={p} center />
@@ -390,6 +578,33 @@ function Gallery({ p }: { p: Record<string, any> }) {
 
 function ListSection({ p }: { p: Record<string, any> }) {
   const items = arr<any>(p.items);
+  if (str(p.look) === "cards") {
+    return (
+      <Shell>
+        <SectionHead p={p} />
+        <div className="grid gap-4 md:grid-cols-3">
+          {items.map((it, i) => (
+            <div key={i} className="flex flex-col p-6" style={{ background: "var(--card-bg)", borderRadius: "var(--s-radius)", border: "1px solid var(--line)" }}>
+              <div className="flex items-start justify-between gap-3">
+                <h3 className="text-lg font-semibold" style={{ fontFamily: "var(--s-font-heading)" }}>{str(it.name)}</h3>
+                {str(it.tag) && (
+                  <span className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider" style={{ background: "var(--tag-bg)", color: "var(--tag-fg)" }}>
+                    {str(it.tag)}
+                  </span>
+                )}
+              </div>
+              {str(it.desc) && <p className="mt-2 flex-1 text-sm leading-relaxed" style={{ color: "var(--fg-muted)" }}>{str(it.desc)}</p>}
+              {str(it.price) && (
+                <p className="mt-5 border-t pt-4 text-xl font-semibold tabular-nums" style={{ borderColor: "var(--line)", fontFamily: "var(--s-font-heading)", color: "var(--accent-text)" }}>
+                  {str(it.price)}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
   return (
     <Shell>
       <SectionHead p={p} />
@@ -419,6 +634,30 @@ function ListSection({ p }: { p: Record<string, any> }) {
 
 function Team({ p }: { p: Record<string, any> }) {
   const members = arr<any>(p.members);
+  if (str(p.look) === "cards") {
+    return (
+      <Shell>
+        <SectionHead p={p} center />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {members.map((m, i) => (
+            <div key={i} className="p-6 text-center" style={{ background: "var(--card-bg)", borderRadius: "var(--s-radius)", border: "1px solid var(--line)" }}>
+              {str(m.image) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={str(m.image)} alt={str(m.name)} className="mx-auto h-20 w-20 rounded-full object-cover" />
+              ) : (
+                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full text-xl font-semibold" style={{ background: "var(--tag-bg)", color: "var(--tag-fg)", fontFamily: "var(--s-font-heading)" }}>
+                  {initials(str(m.name))}
+                </div>
+              )}
+              <h3 className="mt-4 text-base font-semibold" style={{ fontFamily: "var(--s-font-heading)" }}>{str(m.name)}</h3>
+              {str(m.role) && <p className="mt-0.5 text-xs font-semibold uppercase tracking-[0.12em]" style={{ color: "var(--accent-text)" }}>{str(m.role)}</p>}
+              {str(m.text) && <p className="mt-3 text-sm leading-relaxed" style={{ color: "var(--fg-muted)" }}>{str(m.text)}</p>}
+            </div>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
   return (
     <Shell>
       <SectionHead p={p} />
@@ -447,6 +686,37 @@ function Team({ p }: { p: Record<string, any> }) {
 
 function Testimonials({ p }: { p: Record<string, any> }) {
   const items = arr<any>(p.items);
+  if (str(p.look) === "editorial") {
+    const [first, ...rest] = items;
+    return (
+      <Shell>
+        <SectionHead p={p} />
+        {first && (
+          <figure className="mb-8 border-l-4 pl-6 sm:pl-8" style={{ borderColor: "var(--s-accent)" }}>
+            <Quote size={26} strokeWidth={1.8} style={{ color: "var(--accent-text)" }} aria-hidden="true" />
+            <blockquote className="mt-4 text-xl leading-snug sm:text-2xl" style={{ fontFamily: "var(--s-font-heading)" }}>
+              “{str(first.quote)}”
+            </blockquote>
+            <figcaption className="mt-5 text-sm">
+              <span className="font-semibold">{str(first.name)}</span>
+              {str(first.role) && <span style={{ color: "var(--fg-muted)" }}> · {str(first.role)}</span>}
+            </figcaption>
+          </figure>
+        )}
+        <div className={rest.length >= 3 ? "grid gap-5 md:grid-cols-3" : "grid gap-5 sm:grid-cols-2"}>
+          {rest.map((t, i) => (
+            <figure key={i} className="flex flex-col p-6" style={{ background: "var(--card-bg)", borderRadius: "var(--s-radius)", border: "1px solid var(--line)" }}>
+              <blockquote className="flex-1 text-[15px] leading-relaxed">“{str(t.quote)}”</blockquote>
+              <figcaption className="mt-5 border-t pt-4" style={{ borderColor: "var(--line)" }}>
+                <p className="text-sm font-semibold">{str(t.name)}</p>
+                {str(t.role) && <p className="text-xs" style={{ color: "var(--fg-muted)" }}>{str(t.role)}</p>}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </Shell>
+    );
+  }
   return (
     <Shell>
       <SectionHead p={p} />

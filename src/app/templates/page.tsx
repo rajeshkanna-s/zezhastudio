@@ -63,7 +63,7 @@ export default async function TemplatesPage({
               href="/templates"
               className={`chip border px-3.5 py-2 text-xs transition ${!active ? "border-ink bg-ink text-cream" : "border-line bg-cream text-ink/80 hover:border-ink/40"}`}
             >
-              All templates <span className={!active ? "text-cream" : "text-ink/80"}>· {TEMPLATES.length}</span>
+              All templates <span aria-hidden="true" className={!active ? "text-cream" : "text-ink/80"}>· {TEMPLATES.length}</span>
             </Link>
             {CATEGORIES.map((c) => {
               const selected = active?.id === c.id;
@@ -73,7 +73,7 @@ export default async function TemplatesPage({
                   href={`/templates?category=${c.id}`}
                   className={`chip border px-3.5 py-2 text-xs transition ${selected ? "border-ink bg-ink text-cream" : "border-line bg-cream text-ink/80 hover:border-ink/40"}`}
                 >
-                  {c.label} <span className={selected ? "text-cream" : "text-ink/80"}>· {TEMPLATES.filter((t) => t.category === c.id).length}</span>
+                  {c.label} <span aria-hidden="true" className={selected ? "text-cream" : "text-ink/80"}>· {TEMPLATES.filter((t) => t.category === c.id).length}</span>
                 </Link>
               );
             })}
